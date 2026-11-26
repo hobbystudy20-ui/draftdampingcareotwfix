@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowDown, ArrowRight, Baby, Bell, BookOpen, Calendar, Check, ChevronDown, ChevronLeft, FileText, Instagram, LayoutGrid, MessageCircle,
-  ChevronRight, CircleHelp, Clock3, Gift, HeartHandshake, Home, Info, MapPin, Menu,
+  ChevronRight, CircleHelp, Clock3, HeartHandshake, Home, Info, MapPin, Menu,
   Navigation, Phone, Plus, Search, Send, ShieldCheck, ShoppingBag, Sparkles,
-  Stethoscope, Ticket, Truck, UserRound, Users, X, type LucideIcon,
+  Stethoscope, Truck, UserRound, Users, X, type LucideIcon,
 } from 'lucide-react';
 import { commonTerms, faqs, guideTerms, hygieneServices, services, type IconName, type Service } from '@/data/services';
 import { BookingFlow } from '@/BookingFlow';
@@ -121,13 +121,11 @@ function WhatsAppSection() {
     </div>
   </div>;
 }
-function HomePage({ go }: { go: (page: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Kontak Admin', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><CalendarAndQuickLinks /><div className="dashboard-summary"><span><strong>24</strong> layanan</span><span><strong>Solo Raya</strong> & Yogyakarta/DIY</span><span><strong>WhatsApp</strong> konfirmasi admin</span></div><WhatsAppSection /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
+function HomePage({ go }: { go: (page: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Kontak Admin', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><CalendarSection /><div className="dashboard-summary"><span><strong>24</strong> layanan</span><span><strong>Solo Raya</strong> & Yogyakarta/DIY</span><span><strong>WhatsApp</strong> konfirmasi admin</span></div><WhatsAppSection /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
 
-const promoLink = 'https://drive.google.com/drive/folders/1BJRUNDy5XMh3OGara_ecU4OnQHug-G3A?usp=drive_link';
-const slotLink = 'https://drive.google.com/drive/folders/15keA9VNWiBUBXxlLiNAuUq5su0pNIpyF?usp=drive_link';
 const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-function CalendarAndQuickLinks() {
+function CalendarSection() {
   const [cursor, setCursor] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
   const today = new Date(); const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
   const year = cursor.getFullYear(); const month = cursor.getMonth();
@@ -155,10 +153,6 @@ function CalendarAndQuickLinks() {
           return <span key={day} className={isToday ? 'home-calendar-today' : ''}>{day}</span>;
         })}
       </div>
-    </div>
-    <div className="home-quick-links">
-      <a className="quick-link quick-link-promo" href={promoLink} target="_blank" rel="noopener noreferrer"><span className="quick-link-icon"><Gift size={20} /></span><span className="quick-link-copy"><strong>Promo &amp; Voucer</strong><small>Cek promo dan voucer terbaru</small></span><ArrowRight size={17} /></a>
-      <a className="quick-link quick-link-slot" href={slotLink} target="_blank" rel="noopener noreferrer"><span className="quick-link-icon"><Ticket size={20} /></span><span className="quick-link-copy"><strong>Slot Jadwal</strong><small>Lihat ketersediaan jadwal crew</small></span><ArrowRight size={17} /></a>
     </div>
   </div>;
 }
