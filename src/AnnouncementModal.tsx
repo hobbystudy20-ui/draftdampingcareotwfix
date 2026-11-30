@@ -2,37 +2,10 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-const announcementSessionKey = 'dampingcare-announcement-2026-11-30';
-const announcementSessionCookie = 'dampingcare-announcement=1';
 const announcementImage = '/Poster_Instagram_Dampingcare_Sharing_Circle.webp';
 
-function hasSeenAnnouncement(): boolean {
-  try {
-    if (sessionStorage.getItem(announcementSessionKey) === '1') return true;
-  } catch {
-    return document.cookie.split('; ').includes(announcementSessionCookie);
-  }
-  return document.cookie.split('; ').includes(announcementSessionCookie);
-}
-
-function markAnnouncementAsSeen(): void {
-  try {
-    sessionStorage.setItem(announcementSessionKey, '1');
-  } catch {
-    document.cookie = `${announcementSessionCookie}; path=/; SameSite=Lax`;
-    return;
-  }
-  document.cookie = `${announcementSessionCookie}; path=/; SameSite=Lax`;
-}
-
 export function AnnouncementModal() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (hasSeenAnnouncement()) return;
-    markAnnouncementAsSeen();
-    setOpen(true);
-  }, []);
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
     if (!open) return;
