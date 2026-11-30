@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-const announcementSessionKey = 'dampingcare-announcement-seen';
+const announcementSessionKey = 'dampingcare-announcement-2026-11-30';
 const announcementImage = '/Poster_Instagram_Dampingcare_Sharing_Circle.webp';
 
 export function AnnouncementModal() {
