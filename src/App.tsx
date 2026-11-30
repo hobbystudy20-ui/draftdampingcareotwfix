@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { commonTerms, faqs, guideTerms, hygieneServices, services, type IconName, type Service } from '@/data/services';
 import { BookingFlow } from '@/BookingFlow';
+import { AnnouncementModal } from '@/AnnouncementModal';
 
 type CartItem = { key: string; serviceId: number; name: string; options: string; note: string; price: number | null; quantity: number };
 type AddDraft = { service: Service; duration: string; subservice: string; clientType: 'Pasien' | 'Non-pasien'; note: string };
@@ -65,6 +66,7 @@ function App() {
 
   return <div className="storefront">
     <Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} go={go} cartCount={cartCount} onCart={() => setCartOpen(true)} />
+    <AnnouncementModal />
     {detail ? <DetailView service={detail} onBack={() => go('catalog')} onAsk={(service) => openWhatsApp(whatsappLink(service.name))} /> : <>
       {page === 'home' && <HomePage go={go} />}
       {page === 'catalog' && <CatalogPage visibleServices={visibleServices} search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} onDetail={setDetail} onAdd={setAddDraft} onCart={() => setCartOpen(true)} />}
