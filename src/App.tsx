@@ -107,7 +107,7 @@ function WhatsAppSection() {
     <div className="wa-group-head">
       <span className="section-kicker">Grup WhatsApp Dampingcare</span>
       <h3>Grup Pendampingan Pasien & Non-Pasien</h3>
-      <p>Pilih dan bergabunglah dengan grup WhatsApp Dampingcare sesuai wilayah untuk mendapatkan informasi seputar pendampingan pasien dan non-pasien.</p>
+      <p>Pilih dan bergabunglah dengan grup WhatsApp Dampingcare sesuai wilayah untuk mendapatkan informasi seputar pendampingan pasien dan non-pasien serta booking melalui grup WhatsApp jika Admin Utama belum membalas.</p>
     </div>
     <div className="wa-terms">
       <Info size={17} />
