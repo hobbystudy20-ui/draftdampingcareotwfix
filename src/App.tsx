@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowDown, ArrowRight, Baby, Bell, BookOpen, Calendar, Check, ChevronDown, ChevronLeft, FileText, Instagram, LayoutGrid, MessageCircle,
   ChevronRight, CircleHelp, Clock3, HeartHandshake, Home, Info, MapPin, Menu,
@@ -176,6 +176,36 @@ function CalendarSection() {
         })}
       </div>
     </div>
+    <div className="home-side-cards">
+      <div className="home-info-card home-info-card-tariff">
+        <div className="home-info-card-head"><span className="home-info-card-icon"><Info size={18} /></span><div><span className="section-kicker">Info Tarif</span><h3>Info Tarif</h3></div></div>
+        <p>Lihat informasi tarif layanan Dampingcare.</p>
+        <span className="home-info-placeholder">Link Google Drive menyusul</span>
+      </div>
+      <DealToPayCard />
+    </div>
+  </div>;
+}
+
+function DealToPayCard() {
+  const [name, setName] = useState('');
+  const [request, setRequest] = useState('');
+  const [tariff, setTariff] = useState('');
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = `Halo kak admin, saya ingin mengajukan Deal To Pay.\n\nNama: ${name}\nLayanan/kebutuhan: ${request}\nTarif yang diajukan: ${tariff}\n\nMohon dibantu konfirmasi apakah pengajuan ini disetujui oleh crew atau tidak. Terima kasih.`;
+    window.open(whatsappLink(message), '_blank', 'noopener,noreferrer');
+  };
+
+  return <div className="home-info-card home-info-card-deal">
+    <div className="home-info-card-head"><span className="home-info-card-icon"><Send size={18} /></span><div><span className="section-kicker">Deal To Pay</span><h3>Ajukan tarif</h3></div></div>
+    <p>Isi singkat, lalu admin membantu mengecek persetujuan crew.</p>
+    <form className="deal-to-pay-form" onSubmit={submit}>
+      <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama" required aria-label="Nama" />
+      <input value={request} onChange={(event) => setRequest(event.target.value)} placeholder="Layanan/kebutuhan" required aria-label="Layanan atau kebutuhan" />
+      <input value={tariff} onChange={(event) => setTariff(event.target.value)} placeholder="Tarif yang diajukan" required aria-label="Tarif yang diajukan" />
+      <button className="home-info-submit" type="submit">Kirim ke Admin <ArrowRight size={15} /></button>
+    </form>
   </div>;
 }
 function CatalogHygienePrices({ onAdd }: { onAdd: (subservice: string, clientType: 'Pasien' | 'Non-pasien') => void }) { return <div className="catalog-hygiene-prices"><div className="personal-head"><div><span className="section-kicker">Tarif Personal Care &amp; Hygiene</span><h2>Daftar harga sublayanan</h2><p>Harga jasa sekali datang oleh tenaga dengan latar belakang Amd.Kep, Ners, dan Kebidanan. Transportasi belum termasuk.</p></div><div className="personal-location"><MapPin size={17} /><span>Rumah, kost, atau rumah sakit<br /><small>sesuai izin dan ketentuan lokasi</small></span></div></div><div className="price-table"><div className="price-header"><span>Sublayanan</span><span>Pasien</span><span>Non-pasien</span></div>{hygieneServices.map((item) => <div className="price-line" key={item.name}><div><strong>{item.name}</strong><small>{item.description}</small></div><span>{formatPrice(item.patient)}</span><span>{item.nonPatient ? formatPrice(item.nonPatient) : '—'}</span><button onClick={() => onAdd(item.name, 'Pasien')} aria-label={`Tambah ${item.name}`}><Plus size={15} /></button></div>)}</div><div className="personal-foot"><span>Semua harga adalah harga jasa sekali datang. Transportasi belum termasuk.</span></div></div>; }
