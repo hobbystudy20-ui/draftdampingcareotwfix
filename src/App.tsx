@@ -149,6 +149,7 @@ const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function CalendarSection() {
   const [cursor, setCursor] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
+  const [dealOpen, setDealOpen] = useState(false);
   const today = new Date(); const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
   const year = cursor.getFullYear(); const month = cursor.getMonth();
   const firstDay = new Date(year, month, 1).getDay();
@@ -177,35 +178,55 @@ function CalendarSection() {
       </div>
     </div>
     <div className="home-side-cards">
-      <div className="home-info-card home-info-card-tariff">
-        <div className="home-info-card-head"><span className="home-info-card-icon"><Info size={18} /></span><div><span className="section-kicker">Info Tarif</span><h3>Info Tarif</h3></div></div>
-        <p>Lihat informasi tarif layanan Dampingcare.</p>
-        <span className="home-info-placeholder">Link Google Drive menyusul</span>
+      <div className="home-mini-tile home-mini-tile-tariff">
+        <span className="home-mini-tile-icon"><Info size={17} /></span>
+        <strong>Info Tarif</strong>
+        <small>Link Google Drive menyusul</small>
       </div>
-      <DealToPayCard />
+      <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
+        <span className="home-mini-tile-icon"><Send size={17} /></span>
+        <strong>Deal To Pay</strong>
+        <small>Ajukan tarif, klik di sini</small>
+      </button>
     </div>
+    {dealOpen && <DealToPayModal onClose={() => setDealOpen(false)} />}
   </div>;
 }
 
-function DealToPayCard() {
+function DealToPayModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [request, setRequest] = useState('');
   const [tariff, setTariff] = useState('');
+  const [reason, setReason] = useState('');
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const message = `Halo kak admin, saya ingin mengajukan Deal To Pay.\n\nNama: ${name}\nLayanan/kebutuhan: ${request}\nTarif yang diajukan: ${tariff}\n\nMohon dibantu konfirmasi apakah pengajuan ini disetujui oleh crew atau tidak. Terima kasih.`;
+    const message = `Halo kak admin, saya ingin mengajukan Deal To Pay.\n\nNama: ${name}\nLayanan/kebutuhan: ${request}\nTarif yang diajukan: ${tariff}\nAlasan pengajuan: ${reason}\n\nMohon dibantu cek apakah pengajuan ini disetujui oleh crew atau tidak. Terima kasih.`;
     window.open(whatsappLink(message), '_blank', 'noopener,noreferrer');
   };
 
-  return <div className="home-info-card home-info-card-deal">
-    <div className="home-info-card-head"><span className="home-info-card-icon"><Send size={18} /></span><div><span className="section-kicker">Deal To Pay</span><h3>Ajukan tarif</h3></div></div>
-    <p>Isi singkat, lalu admin membantu mengecek persetujuan crew.</p>
-    <form className="deal-to-pay-form" onSubmit={submit}>
-      <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama" required aria-label="Nama" />
-      <input value={request} onChange={(event) => setRequest(event.target.value)} placeholder="Layanan/kebutuhan" required aria-label="Layanan atau kebutuhan" />
-      <input value={tariff} onChange={(event) => setTariff(event.target.value)} placeholder="Tarif yang diajukan" required aria-label="Tarif yang diajukan" />
-      <button className="home-info-submit" type="submit">Kirim ke Admin <ArrowRight size={15} /></button>
-    </form>
+  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="deal-modal">
+      <div className="deal-modal-head">
+        <div><span className="section-kicker">Deal To Pay</span><h2>Ajukan Deal To Pay</h2></div>
+        <button onClick={onClose} aria-label="Tutup"><X size={19} /></button>
+      </div>
+      <p className="deal-intro">Deal To Pay adalah pengajuan tarif khusus. Kalau kamu merasa tarif yang dibutuhkan berbeda dari daftar harga, sampaikan angka pengajuanmu dan admin akan mengecek apakah crew menyetujuinya.</p>
+      <div className="deal-terms">
+        <strong>Syarat &amp; ketentuan</strong>
+        <ul>
+          <li>Pengajuan diperiksa admin terlebih dahulu, keputusan akhir mengikuti kesediaan crew.</li>
+          <li>Pengajuan disetujui bukan berarti booking otomatis terkonfirmasi; jadwal tetap dicek admin.</li>
+          <li>Biaya transportasi dan ketentuan lokasi tetap mengikuti aturan layanan Dampingcare.</li>
+        </ul>
+      </div>
+      <form className="deal-form" onSubmit={submit}>
+        <label className="field"><span>Nama</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama kamu" required /></label>
+        <label className="field"><span>Layanan / kebutuhan</span><input value={request} onChange={(event) => setRequest(event.target.value)} placeholder="Contoh: Pendampingan pasien RS" required /></label>
+        <label className="field"><span>Tarif yang diajukan</span><input value={tariff} onChange={(event) => setTariff(event.target.value)} placeholder="Contoh: Rp150.000" required /></label>
+        <label className="field"><span>Alasan mengajukan Deal To Pay</span><textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Ceritakan singkat alasan pengajuanmu" rows={3} required /></label>
+        <button className="primary-button deal-submit" type="submit">Kirim ke Admin <Send size={15} /></button>
+      </form>
+    </div>
   </div>;
 }
 function CatalogHygienePrices({ onAdd }: { onAdd: (subservice: string, clientType: 'Pasien' | 'Non-pasien') => void }) { return <div className="catalog-hygiene-prices"><div className="personal-head"><div><span className="section-kicker">Tarif Personal Care &amp; Hygiene</span><h2>Daftar harga sublayanan</h2><p>Harga jasa sekali datang oleh tenaga dengan latar belakang Amd.Kep, Ners, dan Kebidanan. Transportasi belum termasuk.</p></div><div className="personal-location"><MapPin size={17} /><span>Rumah, kost, atau rumah sakit<br /><small>sesuai izin dan ketentuan lokasi</small></span></div></div><div className="price-table"><div className="price-header"><span>Sublayanan</span><span>Pasien</span><span>Non-pasien</span></div>{hygieneServices.map((item) => <div className="price-line" key={item.name}><div><strong>{item.name}</strong><small>{item.description}</small></div><span>{formatPrice(item.patient)}</span><span>{item.nonPatient ? formatPrice(item.nonPatient) : '—'}</span><button onClick={() => onAdd(item.name, 'Pasien')} aria-label={`Tambah ${item.name}`}><Plus size={15} /></button></div>)}</div><div className="personal-foot"><span>Semua harga adalah harga jasa sekali datang. Transportasi belum termasuk.</span></div></div>; }

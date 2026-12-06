@@ -12,16 +12,21 @@
 
 ## Visual design & UX direction
 
-- Admin/schedule area: calendar row is a flex layout with **Info Tarif** and **Deal To Pay boxes beside (right of) the calendar** — user explicitly wants them side-by-side **even on mobile**, not stacked below. Prior "fall back below on mobile" behavior was reverted.
-- To fit side-by-side on phones: calendar slightly reduced on small screens; box contents (icons, text, buttons) compacted.
-- Info Tarif box: pink accent, includes icon; shows placeholder "Link Google Drive menyusul" until real link provided.
-- Deal To Pay box: icon plus short form (Nama, Layanan/kebutuhan, Tarif yang diajukan); submit opens WhatsApp to Admin Utama with the rate proposal.
+- Admin/schedule area: calendar row is a flex layout with **Info Tarif** and **Deal To Pay boxes beside (right of) the calendar** — side-by-side **even on mobile**, not stacked.
+- Both boxes are **small/compact "mini boxes"** (user pushed to shrink them further); calendar slightly reduced on small screens to fit.
+- **Info Tarif box**: pink accent, icon, placeholder "Link Google Drive menyusul" until real link provided.
+- **Deal To Pay box**: icon only until clicked. Clicking opens a **modal/jendela** (form hidden by default — user explicitly rejected always-visible form). Modal contains:
+  - Short explanation of what Deal To Pay is for,
+  - Syarat & ketentuan (dicek admin; keputusan bergantung kesediaan crew; tidak otomatis terkonfirmasi; transportasi tetap aturan layanan),
+  - Form: Nama, Layanan/kebutuhan, Tarif yang diajukan, **Alasan mengajukan Deal To Pay** (required reasoning field),
+  - Submit button opens WhatsApp to Admin Utama with full proposal contents.
 - Overall component scale kept small/compact per user preference.
 
 ## Decisions, constraints & rationale
 
 - Homepage optimized for WhatsApp conversion: actionable booking boxes replaced summary-stat blocks.
-- Click-to-WhatsApp with pre-filled text per booking type is the established interaction pattern; reuse for new flows (e.g., Deal To Pay).
+- Click-to-WhatsApp with pre-filled text per booking type is the established interaction pattern; reuse for new flows (Deal To Pay submission, group booking).
+- Progressive disclosure pattern adopted: Deal To Pay form appears only on click in a modal with explanation + terms before the form.
 - Admin Utama number: **0896 7287 4600**; regional groups exist (e.g., "Grup Dampingcare Solo"); group-based booking is an explicit fallback flow.
 - No new UI/theme/icon packages beyond template defaults.
 - Catalog filtering works by category; new categories must be added to filter AND mapped to services.
@@ -30,7 +35,7 @@
 
 - Google Drive link for Info Tarif not yet provided.
 - Pre-filled WhatsApp message for **Booking For Gift** not yet provided.
-- Deal To Pay: admin approval workflow for proposed rates not detailed.
+- Deal To Pay: admin approval workflow after WhatsApp submission not detailed.
 - Exact categories, pricing, and package details not yet specified.
 - Area-coverage boundaries not confirmed.
 - Calendar/schedule-slot scope (display-only vs. booking) unclear.
