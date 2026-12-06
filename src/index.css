@@ -30,6 +30,12 @@
 .deal-form{margin-top:6px}
 .deal-form .field input,.deal-form .field textarea{font-size:12px}
 .deal-submit{width:100%;margin-top:16px}
+.review-link-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:8px;align-self:start}
+.review-link-card h3{font-size:17px;margin:0}
+.review-link-card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.review-link-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;min-height:44px;padding:0 16px;font-size:13px;font-weight:700;background:var(--pink);color:#fff;text-decoration:none;box-shadow:0 7px 17px #f7559d33;transition:.2s;margin-top:6px}
+.review-link-button:hover{background:var(--pink-dark);transform:translateY(-2px)}
+.review-link-card small{font-size:11px;color:#8a98a8}
 .home-calendar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
 .home-calendar-head .section-kicker{font-size:10px;letter-spacing:.1em}
 .home-calendar-head h3{font-size:13px;margin:3px 0 0;color:var(--ink)}
