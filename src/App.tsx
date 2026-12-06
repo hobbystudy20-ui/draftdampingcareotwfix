@@ -15,11 +15,12 @@ const logoAsset = '/cropped_circle_image_(1).webp';
 const whatsappNumber = '6289672874600';
 const iconMap: Record<IconName, LucideIcon> = { stethoscope: Stethoscope, shield: ShieldCheck, navigation: Navigation, search: Search, heart: HeartHandshake, clock: Clock3, users: Users, baby: Baby, user: UserRound, home: Home, bell: Bell, truck: Truck, message: MessageCircle, info: Info };
 const durations = ['4 jam', '12 jam', '1×24 jam', 'Beberapa hari', '1 minggu', 'Lainnya, sesuai kesepakatan'];
-const catalogCategories = ['Semua', 'Pendampingan Pasien', 'Pendampingan Bayi/Anak/Lansia', 'Personal Care & Hygiene', 'JASTIP & ANJEM', 'Layanan Lainnya'];
+const catalogCategories = ['Semua', 'Pendampingan Pasien', 'Maternity Companion & Pendampingan Ibu Bersalin (SC/Normal)', 'Pendampingan Bayi/Anak/Lansia', 'Personal Care & Hygiene', 'JASTIP & ANJEM', 'Layanan Lainnya'];
 const ucapanTeks = 'Terima kasih telah menggunakan layanan Dampingcare! ^^💗 Untuk menghubungi tim secara langsung, silakan menuju grup WhatsApp sesuai kota masing-masing tanpa perlu menunggu Admin Utama. Konfirmasi dan pembayaran tetap melalui Admin Utama dengan QRIS resmi Dampingcare. With love, Founder of Dampingcare ♡';
 function matchesCatalogCategory(service: Service, category: string): boolean {
   if (category === 'Semua') return true;
   if (category === 'Pendampingan Pasien') return service.category === 'Pendampingan Rumah Sakit' || service.category === 'Pendampingan Pasien dan Keluarga';
+  if (category === 'Maternity Companion & Pendampingan Ibu Bersalin (SC/Normal)') return service.category === category;
   if (category === 'Pendampingan Bayi/Anak/Lansia') return service.category === 'Pendampingan Bayi, Anak, dan Lansia';
   if (category === 'Personal Care & Hygiene') return service.category === 'Personal Care & Hygiene';
   if (category === 'JASTIP & ANJEM') return service.category === 'Jastip dan Bantuan Kebutuhan' || service.category === 'Transportasi, Anjem, dan Ambulans';
