@@ -159,35 +159,40 @@ function CalendarSection() {
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
   const shift = (delta: number) => setCursor(new Date(year, month + delta, 1));
   return <div className="home-calendar-row">
-    <div className="home-calendar">
-      <div className="home-calendar-head">
-        <div><span className="section-kicker">Kalender 2026</span><h3>{monthNames[month]} {year}</h3></div>
-        <div className="home-calendar-nav">
-          <button onClick={() => shift(-1)} aria-label="Bulan sebelumnya"><ChevronLeft size={16} /></button>
-          <button onClick={() => setCursor(new Date(today.getFullYear(), today.getMonth(), 1))} aria-label="Bulan ini"><Calendar size={15} /></button>
-          <button onClick={() => shift(1)} aria-label="Bulan berikutnya"><ChevronRight size={16} /></button>
+    <div className="home-side-area">
+      <small className="home-area-note">Area: Solo/Surakarta · Karanganyar · Sukoharjo · Boyolali · Sragen · Klaten · Yogyakarta/DIY</small>
+      <div className="home-calendar-boxes">
+        <div className="home-calendar">
+          <div className="home-calendar-head">
+            <div><span className="section-kicker">Kalender 2026</span><h3>{monthNames[month]} {year}</h3></div>
+            <div className="home-calendar-nav">
+              <button onClick={() => shift(-1)} aria-label="Bulan sebelumnya"><ChevronLeft size={16} /></button>
+              <button onClick={() => setCursor(new Date(today.getFullYear(), today.getMonth(), 1))} aria-label="Bulan ini"><Calendar size={15} /></button>
+              <button onClick={() => shift(1)} aria-label="Bulan berikutnya"><ChevronRight size={16} /></button>
+            </div>
+          </div>
+          <div className="home-calendar-grid">
+            {dayNames.map((d) => <span key={d} className="home-calendar-dow">{d}</span>)}
+            {cells.map((day, i) => {
+              if (day === null) return <span key={`blank-${i}`} className="home-calendar-empty" />;
+              const isToday = `${year}-${month}-${day}` === todayKey;
+              return <span key={day} className={isToday ? 'home-calendar-today' : ''}>{day}</span>;
+            })}
+          </div>
+        </div>
+        <div className="home-side-cards">
+          <div className="home-mini-tile home-mini-tile-tariff">
+            <span className="home-mini-tile-icon"><Info size={17} /></span>
+            <strong>Info Tarif</strong>
+            <small>Link Google Drive menyusul</small>
+          </div>
+          <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
+            <span className="home-mini-tile-icon"><Send size={17} /></span>
+            <strong>Deal To Pay</strong>
+            <small>Ajukan tarif, klik di sini</small>
+          </button>
         </div>
       </div>
-      <div className="home-calendar-grid">
-        {dayNames.map((d) => <span key={d} className="home-calendar-dow">{d}</span>)}
-        {cells.map((day, i) => {
-          if (day === null) return <span key={`blank-${i}`} className="home-calendar-empty" />;
-          const isToday = `${year}-${month}-${day}` === todayKey;
-          return <span key={day} className={isToday ? 'home-calendar-today' : ''}>{day}</span>;
-        })}
-      </div>
-    </div>
-    <div className="home-side-cards">
-      <div className="home-mini-tile home-mini-tile-tariff">
-        <span className="home-mini-tile-icon"><Info size={17} /></span>
-        <strong>Info Tarif</strong>
-        <small>Link Google Drive menyusul</small>
-      </div>
-      <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
-        <span className="home-mini-tile-icon"><Send size={17} /></span>
-        <strong>Deal To Pay</strong>
-        <small>Ajukan tarif, klik di sini</small>
-      </button>
     </div>
     {dealOpen && <DealToPayModal onClose={() => setDealOpen(false)} />}
   </div>;
@@ -218,6 +223,7 @@ function DealToPayModal({ onClose }: { onClose: () => void }) {
           <li>Pengajuan disetujui bukan berarti booking otomatis terkonfirmasi; jadwal tetap dicek admin.</li>
           <li>Biaya transportasi dan ketentuan lokasi tetap mengikuti aturan layanan Dampingcare.</li>
         </ul>
+        <small className="deal-terms-note">Dengan mengirim pengajuan, kamu dianggap membaca dan menyetujui syarat &amp; ketentuan yang berlaku.</small>
       </div>
       <form className="deal-form" onSubmit={submit}>
         <label className="field"><span>Nama</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama kamu" required /></label>
