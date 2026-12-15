@@ -31,19 +31,114 @@ function formatPrice(value: number | null) { return value === null ? 'Harga diko
 function findPrice(name: string, type: 'Pasien' | 'Non-pasien') { const item = hygieneServices.find((entry) => entry.name === name); return item ? (type === 'Pasien' ? item.patient : item.nonPatient) : null; }
 function getStoredCart(): CartItem[] { try { return JSON.parse(localStorage.getItem('dampingcare-cart') || '[]') as CartItem[]; } catch { return []; } }
 
+type PageKey = 'home' | 'catalog' | 'personal' | 'combo' | 'crew' | 'guide' | 'contact';
+
+const pagePaths: Record<PageKey, string> = {
+  home: '/',
+  catalog: '/katalog',
+  personal: '/personal-care',
+  combo: '/paket-kombinasi',
+  crew: '/crew',
+  guide: '/panduan',
+  contact: '/sosmed&kontak',
+};
+
+const pageAliases: Record<string, PageKey> = {
+  home: 'home',
+  beranda: 'home',
+  catalog: 'catalog',
+  katalog: 'catalog',
+  'katalog-layanan': 'catalog',
+  personal: 'personal',
+  'personal-care': 'personal',
+  combo: 'combo',
+  'paket-kombinasi': 'combo',
+  crew: 'crew',
+  'ketersediaan-crew': 'crew',
+  guide: 'guide',
+  panduan: 'guide',
+  'cara-order': 'guide',
+  faq: 'guide',
+  contact: 'contact',
+  kontak: 'contact',
+  'sosmed&kontak': 'contact',
+  'sosmed-kontak': 'contact',
+};
+
+const pageTitles: Record<PageKey, string> = {
+  home: 'Dampingcare — Jasa Pendamping Pasien, Personal Care & Bantuan Kebutuhan',
+  catalog: 'Katalog Layanan — Dampingcare',
+  personal: 'Personal Care & Hygiene — Dampingcare',
+  combo: 'Paket Kombinasi — Dampingcare',
+  crew: 'Ketersediaan Crew — Dampingcare',
+  guide: 'Cara Order, Panduan & FAQ — Dampingcare',
+  contact: 'Sosmed & Kontak — Dampingcare',
+};
+
+function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function servicePath(service: Service): string {
+  return `/katalog/${service.id}-${slugify(service.name)}`;
+}
+
+function normalizePageKey(value: string): PageKey {
+  const cleaned = value.trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+  return pageAliases[cleaned] ?? 'home';
+}
+
+function resolveRoute(pathname: string): { page: PageKey; detail: Service | null } {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    decoded = pathname;
+  }
+  const trimmed = decoded.replace(/\/+$/, '') || '/';
+  const lower = trimmed.toLowerCase();
+
+  if (lower.startsWith('/katalog/')) {
+    const segment = lower.slice('/katalog/'.length);
+    const id = parseInt(segment, 10);
+    const matched = Number.isFinite(id)
+      ? services.find((service) => service.id === id)
+      : services.find((service) => slugify(service.name) === segment);
+    if (matched) return { page: 'catalog', detail: matched };
+    return { page: 'catalog', detail: null };
+  }
+
+  if (lower === '/') return { page: 'home', detail: null };
+  return { page: normalizePageKey(lower), detail: null };
+}
+
 function App() {
+  const initialRoute = useMemo(() => resolveRoute(window.location.pathname), []);
   const [cart, setCart] = useState<CartItem[]>(getStoredCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [addDraft, setAddDraft] = useState<AddDraft | null>(null);
-  const [detail, setDetail] = useState<Service | null>(null);
+  const [detail, setDetail] = useState<Service | null>(initialRoute.detail);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Semua');
   const [sort, setSort] = useState('Urutan awal');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmUrl, setConfirmUrl] = useState('');
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState<PageKey>(initialRoute.page);
 
   useEffect(() => { localStorage.setItem('dampingcare-cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => {
+    const onPopState = () => {
+      const resolved = resolveRoute(window.location.pathname);
+      setPage(resolved.page);
+      setDetail(resolved.detail);
+      setMobileOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+  useEffect(() => {
+    document.title = detail ? `${detail.name} — Dampingcare` : pageTitles[page];
+  }, [detail, page]);
   const visibleServices = useMemo(() => {
     const result = services.filter((service) => matchesCatalogCategory(service, category) && `${service.name} ${service.short} ${service.category}`.toLowerCase().includes(search.toLowerCase()));
     return [...result].sort((a, b) => sort === 'A sampai Z' ? a.name.localeCompare(b.name) : sort === 'Harga termurah' ? (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity) : a.id - b.id);
@@ -62,18 +157,34 @@ function App() {
   const removeItem = (key: string) => setCart((current) => current.filter((item) => item.key !== key));
   const clearCart = () => setCart([]);
   const openWhatsApp = (url: string) => { setConfirmUrl(url); window.open(url, '_blank', 'noopener,noreferrer'); };
-  const go = (nextPage: string) => { setDetail(null); setMobileOpen(false); setPage(nextPage); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (nextPage: string) => {
+    const targetPage = normalizePageKey(nextPage);
+    const nextPath = pagePaths[targetPage];
+    if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
+    setDetail(null);
+    setMobileOpen(false);
+    setPage(targetPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const openDetail = (service: Service) => {
+    const nextPath = servicePath(service);
+    if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
+    setDetail(service);
+    setMobileOpen(false);
+    setPage('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return <div className="storefront">
     <Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} go={go} cartCount={cartCount} onCart={() => setCartOpen(true)} />
     {detail ? <DetailView service={detail} onBack={() => go('catalog')} onAsk={(service) => openWhatsApp(whatsappLink(service.name))} /> : <>
       {page === 'home' && <HomePage go={go} />}
-      {page === 'catalog' && <CatalogPage visibleServices={visibleServices} search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} onDetail={setDetail} onAdd={setAddDraft} onCart={() => setCartOpen(true)} />}
+      {page === 'catalog' && <CatalogPage visibleServices={visibleServices} search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} onDetail={openDetail} onAdd={setAddDraft} onCart={() => setCartOpen(true)} />}
       {page === 'personal' && <PersonalPage onAdd={(service, subservice, clientType) => setAddDraft({ service, subservice, clientType, duration: '', note: '' })} onCombo={() => go('combo')} />}
       {page === 'combo' && <ComboPage onAdd={(drafts) => drafts.forEach(addToCart)} />}
       {page === 'crew' && <CrewPage onContact={() => go('contact')} />}
       {page === 'guide' && <GuidePage />}
-      {page === 'contact' && <ContactPage />}
+      {page === 'contact' && <ContactPage go={go} />}
     </>}
     <MarqueeMessage />
     <Mascot />
@@ -85,7 +196,7 @@ function App() {
   </div>;
 }
 
-function Header({ mobileOpen, setMobileOpen, go, cartCount, onCart }: { mobileOpen: boolean; setMobileOpen: (value: boolean) => void; go: (anchor: string) => void; cartCount: number; onCart: () => void }) { return <header className="store-header"><div className="page-width header-row"><button className="brand-button" onClick={() => go('beranda')}><img src={logoAsset} alt="Logo Dampingcare" /><span><strong>Dampingcare</strong><small>Jasa Pendampingan Pasien, Caregiver, dan Non-Pasien di Solo Raya & Yogyakarta</small></span></button><nav className={mobileOpen ? 'mobile-open' : ''}><button className="header-cart" onClick={onCart}><ShoppingBag size={16} /> Keranjang {cartCount > 0 && <b>{cartCount}</b>}</button></nav><button className="menu-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button></div></header>; }
+function Header({ mobileOpen, setMobileOpen, go, cartCount, onCart }: { mobileOpen: boolean; setMobileOpen: (value: boolean) => void; go: (anchor: string) => void; cartCount: number; onCart: () => void }) { return <header className="store-header"><div className="page-width header-row"><button className="brand-button" onClick={() => go('home')}><img src={logoAsset} alt="Logo Dampingcare" /><span><strong>Dampingcare</strong><small>Jasa Pendampingan Pasien, Caregiver, dan Non-Pasien di Solo Raya & Yogyakarta</small></span></button><nav className={mobileOpen ? 'mobile-open' : ''}><button className="header-cart" onClick={onCart}><ShoppingBag size={16} /> Keranjang {cartCount > 0 && <b>{cartCount}</b>}</button></nav><button className="menu-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button></div></header>; }
 const whatsappGroups = [
   { name: 'Grup Dampingcare Solo', link: 'https://chat.whatsapp.com/ETlPtzarcFgI1i24HuMw23?s=cl&p=a&iam=2' },
   { name: 'Grup Dampingcare Karanganyar', link: 'https://chat.whatsapp.com/LjdkM7nGri12VdqG33fMz4?s=cl&p=a&iam=2' },
@@ -237,11 +348,11 @@ function DealToPayModal({ onClose }: { onClose: () => void }) {
 }
 function CatalogHygienePrices({ onAdd }: { onAdd: (subservice: string, clientType: 'Pasien' | 'Non-pasien') => void }) { return <div className="catalog-hygiene-prices"><div className="personal-head"><div><span className="section-kicker">Tarif Personal Care &amp; Hygiene</span><h2>Daftar harga sublayanan</h2><p>Harga jasa sekali datang oleh tenaga dengan latar belakang Amd.Kep, Ners, dan Kebidanan. Transportasi belum termasuk.</p></div><div className="personal-location"><MapPin size={17} /><span>Rumah, kost, atau rumah sakit<br /><small>sesuai izin dan ketentuan lokasi</small></span></div></div><div className="price-table"><div className="price-header"><span>Sublayanan</span><span>Pasien</span><span>Non-pasien</span></div>{hygieneServices.map((item) => <div className="price-line" key={item.name}><div><strong>{item.name}</strong><small>{item.description}</small></div><span>{formatPrice(item.patient)}</span><span>{item.nonPatient ? formatPrice(item.nonPatient) : '—'}</span><button onClick={() => onAdd(item.name, 'Pasien')} aria-label={`Tambah ${item.name}`}><Plus size={15} /></button></div>)}</div><div className="personal-foot"><span>Semua harga adalah harga jasa sekali datang. Transportasi belum termasuk.</span></div></div>; }
 function CatalogPage({ visibleServices, search, setSearch, category, setCategory, sort, setSort, onDetail, onAdd, onCart }: { visibleServices: Service[]; search: string; setSearch: (value: string) => void; category: string; setCategory: (value: string) => void; sort: string; setSort: (value: string) => void; onDetail: (service: Service) => void; onAdd: (draft: AddDraft) => void; onCart: () => void }) { const personalService = services[22]; const addHygiene = (subservice: string, clientType: 'Pasien' | 'Non-pasien') => onAdd({ service: personalService, duration: '', subservice, clientType, note: '' }); const hospitalChoices = services.filter((service) => service.id === 1 || service.id === 24); const showHospitalChoices = (category === 'Semua' || category === 'Pendampingan Pasien') && !search; const catalogServices = showHospitalChoices ? visibleServices.filter((service) => service.id !== 1 && service.id !== 24) : visibleServices; const showHygiene = category === 'Personal Care & Hygiene' || category === 'Semua'; return <section className="shop-section catalog-section page-screen"><div className="page-width"><div className="page-title-row"><div><span className="section-kicker">Menu Layanan</span><h1>Katalog layanan</h1><p>Pilih layanan, atur opsi yang relevan, lalu tambahkan ke pesanan.</p></div><button className="quiet-button" onClick={onCart}><ShoppingBag size={16} /> Lihat keranjang</button></div><CatalogToolbar search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} />{showHospitalChoices && <div className="catalog-choice-panel"><div><span className="section-kicker">Pilihan pendampingan rumah sakit</span><h2>Pilih kebutuhan pendampingan</h2><p>Rawat inap umum dan pendampingan pasien psikiatri di RSJ tersedia sebagai layanan terpisah.</p></div><div className="catalog-choice-grid">{hospitalChoices.map((service) => <ServiceCard key={service.id} service={service} onDetail={onDetail} onAdd={onAdd} />)}</div></div>}<div className="catalog-grid">{catalogServices.map((service) => <ServiceCard key={service.id} service={service} onDetail={onDetail} onAdd={onAdd} />)}</div>{showHygiene && <CatalogHygienePrices onAdd={addHygiene} />}</div></section>; }
-function PersonalPage({ onAdd, onCombo }: { onAdd: (service: Service, subservice: string, clientType: 'Pasien' | 'Non-pasien') => void; onCombo: () => void }) { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Layanan sekali datang</span><h1>Personal Care <em>& Hygiene</em></h1><p>Harga jasa sesuai data layanan. Transportasi belum termasuk dan ketersediaan dikonfirmasi admin.</p></div></div><PersonalCare onAdd={onAdd} /><div className="page-bridge"><div><strong>Butuh beberapa kebutuhan sekaligus?</strong><span>Susun Paket Kombinasi dari sublayanan Personal Care.</span></div><button className="primary-button" onClick={onCombo}>Buat Paket Kombinasi <ArrowRight size={16} /></button></div></div></section>; }
+function PersonalPage({ onAdd, onCombo }: { onAdd: (service: Service, subservice: string, clientType: 'Pasien' | 'Non-pasien') => void; onCombo: () => void }) { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Layanan sekali datang</span><h1>Personal Care <em>& Hygiene</em></h1><p>Harga jasa sesuai data layanan. Transportasi belum termasuk dan ketersediaan dikonfirmasi admin.</p></div></div><PersonalCare onAdd={onAdd} onCombo={onCombo} /><div className="page-bridge"><div><strong>Butuh beberapa kebutuhan sekaligus?</strong><span>Susun Paket Kombinasi dari sublayanan Personal Care.</span></div><button className="primary-button" onClick={onCombo}>Buat Paket Kombinasi <ArrowRight size={16} /></button></div></div></section>; }
 function ComboPage({ onAdd }: { onAdd: (drafts: AddDraft[]) => void }) { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Atur pesananmu</span><h1>Paket Kombinasi</h1><p>Pilih beberapa sublayanan Personal Care & Hygiene. Total di bawah adalah penjumlahan harga satuan.</p></div></div><ComboBuilder onAdd={onAdd} /></div></section>; }
 function CrewPage({ onContact }: { onContact: () => void }) { return <section className="page-screen crew-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Tim Dampingcare</span><h1>Ketersediaan crew<br /><em>dikonfirmasi admin.</em></h1><p>Setiap permintaan akan dicocokkan dengan jenis layanan, lokasi, jadwal, kebutuhan, dan ketersediaan tim pada saat pemesanan.</p></div></div><div className="crew-grid"><div className="crew-card crew-card-main"><Users size={24} /><h2>Bagaimana cara cek crew?</h2><p>Sampaikan layanan yang dipilih, tanggal, waktu mulai, durasi bila relevan, serta lokasi melalui keranjang pesanan atau WhatsApp admin.</p><button className="primary-button" onClick={onContact}>Hubungi admin <MessageCircle size={16} /></button></div><div className="crew-card"><MapPin size={21} /><h3>Area dengan crew</h3><ul className="area-list"><li>Solo / Surakarta</li><li>Karanganyar</li><li>Sukoharjo</li><li>Boyolali</li><li>Sragen</li><li>Klaten</li><li>Yogyakarta / DIY</li></ul><small className="area-note">Ketersediaan crew tetap dikonfirmasi admin sesuai jadwal dan layanan.</small></div><div className="crew-card"><Clock3 size={21} /><h3>Jadwal dan durasi</h3><p>Durasi mengikuti jenis layanan, kebutuhan, kesepakatan, dan ketersediaan tim. Tidak semua layanan selalu tersedia di setiap kota.</p></div><div className="crew-card"><ShieldCheck size={21} /><h3>Batas layanan</h3><p>Dampingcare menyediakan pendampingan dan bantuan non-medis. Layanan rumah sakit mengikuti aturan fasilitas kesehatan setempat.</p></div></div><div className="crew-note"><Info size={18} /><span>Untuk keadaan darurat, segera hubungi layanan darurat atau tenaga kesehatan yang berwenang, bukan menunggu balasan admin.</span></div></div></section>; }
 function GuidePage() { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Bantuan sebelum memesan</span><h1>Panduan, cara order,<br /><em>dan FAQ.</em></h1><p>Pelajari alur pemesanan dan istilah layanan Dampingcare.</p></div></div><HowToOrder /><GuideTerms /><Reviews /><Faq /></div></section>; }
-function ContactPage() { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Sosmed &amp; Kontak</span><h1>Mulai dari cerita<br /><em>kebutuhanmu.</em></h1><p>Sampaikan layanan, waktu, lokasi, dan kebutuhan singkat. Admin akan membantu mengecek ketersediaan serta estimasi biaya.</p></div></div><Contact go={() => window.scrollTo({ top: 0, behavior: 'smooth' })} /><SocialMediaSection /><div className="contact-details"><div><Phone size={19} /><strong>WhatsApp Admin</strong><span>0896 7287 4600</span></div><div><MapPin size={19} /><strong>Area utama</strong><span>Solo Raya dan Yogyakarta/DIY</span></div><div><ShieldCheck size={19} /><strong>Konfirmasi</strong><span>Ketersediaan crew dan biaya dikonfirmasi admin</span></div></div></div></section>; }
+function ContactPage({ go }: { go: (page: string) => void }) { return <section className="page-screen"><div className="page-width"><div className="page-title-row page-title-simple"><div><span className="section-kicker">Sosmed &amp; Kontak</span><h1>Mulai dari cerita<br /><em>kebutuhanmu.</em></h1><p>Sampaikan layanan, waktu, lokasi, dan kebutuhan singkat. Admin akan membantu mengecek ketersediaan serta estimasi biaya.</p></div></div><Contact go={go} /><SocialMediaSection /><div className="contact-details"><div><Phone size={19} /><strong>WhatsApp Admin</strong><span>0896 7287 4600</span></div><div><MapPin size={19} /><strong>Area utama</strong><span>Solo Raya dan Yogyakarta/DIY</span></div><div><ShieldCheck size={19} /><strong>Konfirmasi</strong><span>Ketersediaan crew dan biaya dikonfirmasi admin</span></div></div></div></section>; }
 
 const socialAccounts = [
   { area: 'Solo', handle: 'dampingcare.solo' },
@@ -288,7 +399,7 @@ function ServiceCard({ service, onDetail, onAdd }: { service: Service; onDetail:
 
 function AddToOrderSheet({ draft, setDraft, onConfirm }: { draft: AddDraft; setDraft: (value: AddDraft | null) => void; onConfirm: (draft: AddDraft) => void }) { const isHygiene = draft.service.category === 'Personal Care & Hygiene'; const update = (key: keyof AddDraft, value: string) => setDraft({ ...draft, [key]: value }); return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setDraft(null)}><div className="order-sheet"><div className="sheet-handle" /><div className="sheet-head"><div><span className="section-kicker">Tambah ke pesanan</span><h2>{draft.service.name}</h2></div><button onClick={() => setDraft(null)} aria-label="Tutup"><X /></button></div><p className="sheet-description">{draft.service.description}</p>{draft.service.durationOptions && <label className="field"><span>Durasi layanan</span><select value={draft.duration} onChange={(event) => update('duration', event.target.value)}><option value="">Pilih durasi</option>{durations.map((option) => <option key={option}>{option}</option>)}</select></label>}{isHygiene && <><label className="field"><span>Sublayanan</span><select value={draft.subservice} onChange={(event) => update('subservice', event.target.value)}><option value="">Pilih sublayanan</option>{hygieneServices.map((item) => <option key={item.name}>{item.name}</option>)}</select></label><div className="choice-row"><span>Untuk</span><button className={draft.clientType === 'Pasien' ? 'chosen' : ''} onClick={() => update('clientType', 'Pasien')}>Pasien</button><button className={draft.clientType === 'Non-pasien' ? 'chosen' : ''} onClick={() => update('clientType', 'Non-pasien')}>Non-pasien</button></div>{draft.subservice && <div className="live-price">{formatPrice(findPrice(draft.subservice, draft.clientType))}<small>Harga jasa sekali datang, transportasi belum termasuk.</small></div>}</>}<label className="field"><span>Catatan singkat</span><textarea value={draft.note} onChange={(event) => update('note', event.target.value)} placeholder="Tambahkan kebutuhan atau catatan" rows={3} /></label><div className="sheet-notice"><ShieldCheck size={16} /><span>{draft.service.note || 'Layanan pendampingan bersifat non-medis dan mengikuti ketentuan fasilitas kesehatan.'}</span></div><button className="primary-button full-width" disabled={isHygiene && !draft.subservice} onClick={() => onConfirm(draft)}>Tambahkan ke pesanan <ShoppingBag size={16} /></button></div></div>; }
 
-function PersonalCare({ onAdd }: { onAdd: (service: Service, subservice: string, clientType: 'Pasien' | 'Non-pasien') => void }) { const service = services[22]; return <section id="personal-care" className="shop-section personal-section"><div className="page-width"><div className="personal-head"><div><span className="section-kicker">Kategori khusus · layanan sekali datang</span><h2>Personal Care <em>& Hygiene</em></h2><p>Layanan dilakukan oleh tenaga dengan latar belakang Amd.Kep, Ners, dan Kebidanan sesuai kompetensi dan ketersediaan tim.</p></div><div className="personal-location"><MapPin size={17} /><span>Rumah, kost, atau rumah sakit<br /><small>sesuai izin dan ketentuan lokasi</small></span></div></div><div className="price-table"><div className="price-header"><span>Sublayanan</span><span>Pasien</span><span>Non-pasien</span></div>{hygieneServices.map((item) => <div className="price-line" key={item.name}><div><strong>{item.name}</strong><small>{item.description}</small></div><span>{formatPrice(item.patient)}</span><span>{formatPrice(item.nonPatient)}</span><button onClick={() => onAdd(service, item.name, 'Pasien')} aria-label={`Tambah ${item.name}`}><Plus size={15} /></button></div>)}</div><div className="personal-foot"><span>Semua harga adalah harga jasa sekali datang. Transportasi belum termasuk.</span><button className="link-button" onClick={() => document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth' })}>Buat paket kombinasi <ArrowRight size={15} /></button></div></div></section>; }
+function PersonalCare({ onAdd, onCombo }: { onAdd: (service: Service, subservice: string, clientType: 'Pasien' | 'Non-pasien') => void; onCombo?: () => void }) { const service = services[22]; return <section id="personal-care" className="shop-section personal-section"><div className="page-width"><div className="personal-head"><div><span className="section-kicker">Kategori khusus · layanan sekali datang</span><h2>Personal Care <em>& Hygiene</em></h2><p>Layanan dilakukan oleh tenaga dengan latar belakang Amd.Kep, Ners, dan Kebidanan sesuai kompetensi dan ketersediaan tim.</p></div><div className="personal-location"><MapPin size={17} /><span>Rumah, kost, atau rumah sakit<br /><small>sesuai izin dan ketentuan lokasi</small></span></div></div><div className="price-table"><div className="price-header"><span>Sublayanan</span><span>Pasien</span><span>Non-pasien</span></div>{hygieneServices.map((item) => <div className="price-line" key={item.name}><div><strong>{item.name}</strong><small>{item.description}</small></div><span>{formatPrice(item.patient)}</span><span>{formatPrice(item.nonPatient)}</span><button onClick={() => onAdd(service, item.name, 'Pasien')} aria-label={`Tambah ${item.name}`}><Plus size={15} /></button></div>)}</div><div className="personal-foot"><span>Semua harga adalah harga jasa sekali datang. Transportasi belum termasuk.</span><button className="link-button" onClick={() => onCombo ? onCombo() : document.getElementById('paket')?.scrollIntoView({ behavior: 'smooth' })}>Buat paket kombinasi <ArrowRight size={15} /></button></div></div></section>; }
 function ComboBuilder({ onAdd }: { onAdd: (drafts: AddDraft[]) => void }) { const service = services[22]; const [selected, setSelected] = useState<string[]>([]); const [type, setType] = useState<'Pasien' | 'Non-pasien'>('Pasien'); const total = selected.reduce((sum, name) => sum + (findPrice(name, type) || 0), 0); const toggle = (name: string) => setSelected((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]); const add = () => { onAdd(selected.map((name) => ({ service, duration: '', subservice: name, clientType: type, note: 'Pilihan dari Paket Kombinasi' }))); setSelected([]); }; return <section id="paket" className="shop-section combo-section"><div className="page-width combo-layout"><div className="combo-copy"><span className="section-kicker">Paket kombinasi</span><h2>Susun kebutuhanmu sendiri.</h2><p>Pilih beberapa sublayanan Personal Care & Hygiene. Total di bawah adalah penjumlahan harga satuan, bukan harga paket baru.</p><div className="package-offer"><Sparkles size={17} /><span><strong>Personal Hygiene Lengkap</strong><small>Mulai Rp85.000 pasien / Rp75.000 non-pasien. Rincian dikonfirmasi admin.</small></span></div><button className="download-button" onClick={downloadPriceList}><ArrowDown size={15} /> Unduh daftar harga sebagai gambar</button></div><div className="combo-box"><div className="combo-top"><span>Pilih sublayanan</span><div><button className={type === 'Pasien' ? 'chosen' : ''} onClick={() => setType('Pasien')}>Pasien</button><button className={type === 'Non-pasien' ? 'chosen' : ''} onClick={() => setType('Non-pasien')}>Non-pasien</button></div></div><div className="combo-options">{hygieneServices.map((item) => <button className={selected.includes(item.name) ? 'selected' : ''} key={item.name} onClick={() => toggle(item.name)}><span>{selected.includes(item.name) ? <Check size={14} /> : <Plus size={14} />}</span>{item.name}<small>{formatPrice(findPrice(item.name, type))}</small></button>)}</div><div className="combo-total"><span>{selected.length} sublayanan dipilih<strong>Estimasi jasa, transportasi belum termasuk</strong></span><b>{formatPrice(total)}</b></div><button className="primary-button full-width" disabled={!selected.length} onClick={add}>Tambahkan ke pesanan <ShoppingBag size={16} /></button></div></div></section>; }
 function downloadPriceList() { const rows = hygieneServices.map((item) => `<text x="36" y="${80 + hygieneServices.indexOf(item) * 27}" font-family="Arial" font-size="14" fill="#242424">${item.name} — Rp${item.patient.toLocaleString('id-ID')} / ${item.nonPatient ? `Rp${item.nonPatient.toLocaleString('id-ID')}` : 'Tidak dicantumkan'}</text>`).join(''); const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${120 + hygieneServices.length * 27}" viewBox="0 0 900 ${120 + hygieneServices.length * 27}"><rect width="100%" height="100%" fill="#f2f7ff"/><text x="36" y="40" font-family="Arial" font-size="24" font-weight="700" fill="#3989E8">Dampingcare — Personal Care &amp; Hygiene</text>${rows}<text x="36" y="${105 + hygieneServices.length * 27}" font-family="Arial" font-size="12" fill="#697589">Harga jasa sekali datang, transportasi belum termasuk.</text></svg>`; const link = document.createElement('a'); link.href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; link.download = 'dampingcare-personal-care-hygiene.svg'; link.click(); }
 
