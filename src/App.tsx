@@ -308,13 +308,38 @@ function CityBookingModal({ city, onClose }: { city: string; onClose: () => void
   const [serviceName, setServiceName] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
+  const [durationType, setDurationType] = useState('');
+  const [hourCount, setHourCount] = useState('');
+  const [liveInOption, setLiveInOption] = useState('');
+  const [liveInCustom, setLiveInCustom] = useState('');
+  const [weeklyOption, setWeeklyOption] = useState('');
+  const durationTypes = [
+    { key: 'Per jam', hint: 'Isi jumlah jam 1-24' },
+    { key: 'Daily (harian)', hint: 'Isi jumlah jam 1-24 per hari' },
+    { key: 'Live-in (menginap)', hint: 'Pilih malam saja atau 1x24/2x24/3x24 jam, atau isi sendiri' },
+    { key: 'Weekly (mingguan)', hint: 'Pilih 6 hari / 7 hari / 2 minggu' },
+  ];
+  const dayLabel = date ? dayNames[new Date(`${date}T00:00:00`).getDay()] : '';
+  const dateLabel = date ? `${dayLabel}, ${date}` : '-';
+  const durationLabel = (() => {
+    if (!durationType) return '-';
+    if (durationType === 'Per jam' || durationType === 'Daily (harian)') return hourCount ? `${durationType}: ${hourCount} jam` : '-';
+    if (durationType === 'Live-in (menginap)') {
+      if (liveInOption === 'Selain itu, isi sendiri') return liveInCustom ? `${durationType}: ${liveInCustom}` : '-';
+      return liveInOption ? `${durationType}: ${liveInOption}` : '-';
+    }
+    if (durationType === 'Weekly (mingguan)') return weeklyOption ? `${durationType}: ${weeklyOption}` : '-';
+    return '-';
+  })();
   const preview = `Halo kak admin, saya mau booking di Dampingcare Team ${city}.
 
 Layanan: ${serviceName || '-'}
-Tanggal: ${date || '-'}
+Tanggal: ${dateLabel}
 Jam: ${time || '-'}
+Durasi: ${durationLabel}
 
 Mohon konfirmasi ketersediaan crew. Terima kasih.`;
+  const canSubmit = Boolean(serviceName && date && time && durationType && (durationType === 'Per jam' || durationType === 'Daily (harian)' ? hourCount : durationType === 'Live-in (menginap)' ? (liveInOption === 'Selain itu, isi sendiri' ? liveInCustom : liveInOption) : weeklyOption));
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <div className="city-team-menu">
       <div className="deal-modal-head">
@@ -328,13 +353,46 @@ Mohon konfirmasi ketersediaan crew. Terima kasih.`;
             {services.map((service) => <option key={service.id} value={service.name}>{service.name}</option>)}
           </select>
         </label>
-        <label className="field"><span>Tanggal berapa</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+        <label className="field"><span>Tanggal berapa (hari muncul otomatis)</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />{dayLabel && <small className="field-hint">Hari: <b>{dayLabel}</b></small>}</label>
         <label className="field"><span>Jam berapa</span><input type="time" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
+        <div className="field"><span>Durasi — centang salah satu</span>
+          <div className="duration-checks">
+            {durationTypes.map(({ key, hint }) => <label className="duration-check" key={key}>
+              <span className="duration-check-head"><input type="radio" name="duration-type" checked={durationType === key} onChange={() => setDurationType(key)} />{key}</span>
+              <small>{hint}</small>
+              {durationType === key && (key === 'Per jam' || key === 'Daily (harian)') && <span className="duration-detail">
+                <select value={hourCount} onChange={(event) => setHourCount(event.target.value)} required aria-label="Jumlah jam">
+                  <option value="">Pilih jumlah jam</option>
+                  {Array.from({ length: 24 }, (_, i) => `${i + 1}`).map((n) => <option key={n} value={n}>{n} jam</option>)}
+                </select>
+              </span>}
+              {durationType === key && key === 'Live-in (menginap)' && <span className="duration-detail">
+                <select value={liveInOption} onChange={(event) => setLiveInOption(event.target.value)} required aria-label="Opsi live-in">
+                  <option value="">Pilih opsi</option>
+                  <option value="Malam saja">Malam saja</option>
+                  <option value="1x24 jam">1x24 jam</option>
+                  <option value="2x24 jam">2x24 jam</option>
+                  <option value="3x24 jam">3x24 jam</option>
+                  <option value="Selain itu, isi sendiri">Selain itu, isi sendiri</option>
+                </select>
+                {liveInOption === 'Selain itu, isi sendiri' && <input value={liveInCustom} onChange={(event) => setLiveInCustom(event.target.value)} placeholder="Tulis durasi sendiri, contoh: 4 hari 3 malam" required />}
+              </span>}
+              {durationType === key && key === 'Weekly (mingguan)' && <span className="duration-detail">
+                <select value={weeklyOption} onChange={(event) => setWeeklyOption(event.target.value)} required aria-label="Opsi weekly">
+                  <option value="">Pilih opsi</option>
+                  <option value="6 hari">6 hari</option>
+                  <option value="7 hari">7 hari</option>
+                  <option value="2 minggu">2 minggu</option>
+                </select>
+              </span>}
+            </label>)}
+          </div>
+        </div>
         <div className="booking-preview">
           <strong>Preview pesan:</strong>
           <pre>{preview}</pre>
         </div>
-        <button className="primary-button deal-submit" type="submit">Kirim ke Admin <Send size={15} /></button>
+        <button className="primary-button deal-submit" type="submit" disabled={!canSubmit}>Kirim ke Admin <Send size={15} /></button>
       </form>
     </div>
   </div>;
