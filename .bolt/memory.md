@@ -14,7 +14,8 @@
 
 ## Visual design & UX direction
 
-- Admin/schedule area: **calendar is the large element widening right**; **Info Tarif and Deal To Pay are two small square mini boxes stacked in a narrow right column** — side-by-side even on mobile, shrinking on small screens.
+- **Calendar block moved from Beranda to the Crew page** (sits above the "Ketersediaan crew" content, with the 7-city list and the Info Tarif + Deal To Pay boxes beside it); nav bar label changed from "Crew" to **"Kalender & Crew"**. Content unchanged otherwise.
+- Calendar block layout: **calendar is the large element widening right**; **Info Tarif and Deal To Pay are two small square mini boxes stacked in a narrow right column** — side-by-side even on mobile, shrinking on small screens.
 - **Calendar renders as a square** with dates evenly spread in a grid (user flagged squashed mobile rendering).
 - **Info Tarif box**: pink accent, icon, placeholder "Link Google Drive menyusul" until real link provided.
 - **Deal To Pay box**: icon only until clicked; click opens a **modal** with explanation, Syarat & ketentuan (dicek admin; tidak otomatis terkonfirmasi), fine print, form (Nama, Layanan, Tarif yang diajukan, Alasan — required), submit opens WhatsApp to Admin Utama.
@@ -43,6 +44,6 @@
 - Deal To Pay admin approval workflow after WhatsApp submission not detailed.
 - Exact categories, pricing, package details not yet specified.
 - 7-city list displayed; broader service boundaries not confirmed.
-- Calendar/schedule-slot scope (display-only vs. booking) unclear.
+- Calendar/schedule-slot scope (display-only vs. booking) unclear; exact placement within Crew page (above vs. below crew explanation cards) not yet confirmed.
 - Full list of WhatsApp groups/regions/numbers not enumerated; group booking routing unclear.
 - Maternity services: pricing, doula/caregiver qualifications, hospital coverage unknown.
