@@ -127,6 +127,11 @@ function App() {
 
   useEffect(() => { localStorage.setItem('dampingcare-cart', JSON.stringify(cart)); }, [cart]);
   useEffect(() => {
+    const onGoCatalog = () => go('catalog');
+    window.addEventListener('dampingcare:go-catalog', onGoCatalog);
+    return () => window.removeEventListener('dampingcare:go-catalog', onGoCatalog);
+  }, []);
+  useEffect(() => {
     const onPopState = () => {
       const resolved = resolveRoute(window.location.pathname);
       setPage(resolved.page);
@@ -206,16 +211,26 @@ const whatsappGroups = [
   { name: 'Grup Dampingcare Boyolali', link: 'https://chat.whatsapp.com/KKkXazZpf0T4ejHleBQAnQ?s=cl&p=a&iam=2' },
   { name: 'Grup Dampingcare Jogja', link: 'https://chat.whatsapp.com/EPEOvYs7vyRCM3MWAklQSI?s=cl&p=a&iam=2' },
 ];
+const cityTeams = [
+  { city: 'Solo', group: whatsappGroups[0].link },
+  { city: 'Karanganyar', group: whatsappGroups[1].link },
+  { city: 'Sukoharjo', group: whatsappGroups[4].link },
+  { city: 'Boyolali', group: whatsappGroups[5].link },
+  { city: 'Sragen', group: whatsappGroups[3].link },
+  { city: 'Klaten', group: whatsappGroups[2].link },
+  { city: 'Jogja', group: whatsappGroups[6].link },
+];
 function WhatsAppSection() {
   return <div className="wa-section">
     <a className="wa-admin-btn" href="https://wa.me/6289672874600" target="_blank" rel="noopener noreferrer" aria-label="Buka chat WhatsApp Admin Utama Dampingcare">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.89-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       <span className="wa-admin-copy"><strong>0896 7287 4600</strong><span>WhatsApp Admin Utama (langsung klik saja)</span></span>
     </a>
-    <div className="wa-urgent-notice">
+    <div className="wa-urgent-notice wa-urgent-notice-small">
       <strong>Apabila Admin Utama belum membalas, bisa ke Grup WA sesuai kota ya!</strong>
       <span>Isi pemesanan bisa dikirim ke grup sesuai kota yang dituju.</span>
     </div>
+    <CityTeamsBar />
     <div className="wa-group-head">
       <span className="section-kicker">Grup WhatsApp Dampingcare</span>
       <h3>Grup Pendampingan Pasien & Non-Pasien</h3>
@@ -253,6 +268,75 @@ function BookingQuickOptions() {
       <span className="booking-quick-copy"><strong>{title}</strong><small>{detail}</small></span>
       <ArrowRight size={16} />
     </a>)}
+  </div>;
+}
+
+function CityTeamsBar() {
+  const [menuCity, setMenuCity] = useState<string | null>(null);
+  const active = cityTeams.find((entry) => entry.city === menuCity) || null;
+  return <div className="city-teams-bar">
+    <small>Team Dampingcare per kota (klik langsung):</small>
+    <div className="city-teams-chips">
+      {cityTeams.map(({ city }) => <button className="city-team-chip" key={city} onClick={() => setMenuCity(city)}>{city}</button>)}
+    </div>
+    {active && <CityTeamMenu city={active.city} groupLink={active.group} onClose={() => setMenuCity(null)} />}
+  </div>;
+}
+
+function CityTeamMenu({ city, groupLink, onClose }: { city: string; groupLink: string; onClose: () => void }) {
+  const [bookingOpen, setBookingOpen] = useState(false);
+  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="city-team-menu">
+      <div className="deal-modal-head">
+        <div><span className="section-kicker">Dampingcare Team {city}</span><h2>Pilih aksi</h2></div>
+        <button onClick={onClose} aria-label="Tutup"><X size={19} /></button>
+      </div>
+      <div className="city-team-actions">
+        <a className="city-team-action" href={whatsappLink(`Halo kak Admin Utama, saya dari wilayah ${city} ingin bertanya tentang layanan Dampingcare.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> Chat Admin Utama</a>
+        <a className="city-team-action" href={groupLink} target="_blank" rel="noopener noreferrer"><Users size={17} /> Grup WA Team {city}</a>
+        <button className="city-team-action" onClick={() => setBookingOpen(true)}><Calendar size={17} /> Booking di {city}</button>
+        <a className="city-team-action" href={whatsappLink(`Halo kak admin, saya ingin cek tarif layanan untuk wilayah ${city}.`)} target="_blank" rel="noopener noreferrer"><Info size={17} /> Cek Tarif</a>
+        <a className="city-team-action" href="#katalog" onClick={(event) => { event.preventDefault(); onClose(); window.dispatchEvent(new CustomEvent('dampingcare:go-catalog')); }}><ShoppingBag size={17} /> Cek Layanan (Katalog)</a>
+      </div>
+      <small className="city-team-note">Tarif saat ini belum dilampirkan — link menyusul. Cek layanan mengarah ke bagian katalog.</small>
+      {bookingOpen && <CityBookingModal city={city} onClose={() => setBookingOpen(false)} />}
+    </div>
+  </div>;
+}
+
+function CityBookingModal({ city, onClose }: { city: string; onClose: () => void }) {
+  const [serviceName, setServiceName] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const preview = `Halo kak admin, saya mau booking di Dampingcare Team ${city}.
+
+Layanan: ${serviceName || '-'}
+Tanggal: ${date || '-'}
+Jam: ${time || '-'}
+
+Mohon konfirmasi ketersediaan crew. Terima kasih.`;
+  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="city-team-menu">
+      <div className="deal-modal-head">
+        <div><span className="section-kicker">Dampingcare Team {city}</span><h2>Booking di {city}</h2></div>
+        <button onClick={onClose} aria-label="Tutup"><X size={19} /></button>
+      </div>
+      <form className="deal-form" onSubmit={(event) => { event.preventDefault(); window.open(whatsappLink(preview), '_blank', 'noopener,noreferrer'); }}>
+        <label className="field"><span>Booking apa (layanan)</span>
+          <select value={serviceName} onChange={(event) => setServiceName(event.target.value)} required>
+            <option value="">Pilih layanan</option>
+            {services.map((service) => <option key={service.id} value={service.name}>{service.name}</option>)}
+          </select>
+        </label>
+        <label className="field"><span>Tanggal berapa</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+        <label className="field"><span>Jam berapa</span><input type="time" value={time} onChange={(event) => setTime(event.target.value)} required /></label>
+        <div className="booking-preview">
+          <strong>Preview pesan:</strong>
+          <pre>{preview}</pre>
+        </div>
+        <button className="primary-button deal-submit" type="submit">Kirim ke Admin <Send size={15} /></button>
+      </form>
+    </div>
   </div>;
 }
 
