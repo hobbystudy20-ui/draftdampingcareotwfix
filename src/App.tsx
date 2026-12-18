@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { commonTerms, faqs, guideTerms, hygieneServices, services, type IconName, type Service } from '@/data/services';
 import { BookingFlow } from '@/BookingFlow';
+import { InfoTarifPage } from '@/InfoTarifPage';
 
 type CartItem = { key: string; serviceId: number; name: string; options: string; note: string; price: number | null; quantity: number };
 type AddDraft = { service: Service; duration: string; subservice: string; clientType: 'Pasien' | 'Non-pasien'; note: string };
@@ -31,7 +32,7 @@ function formatPrice(value: number | null) { return value === null ? 'Harga diko
 function findPrice(name: string, type: 'Pasien' | 'Non-pasien') { const item = hygieneServices.find((entry) => entry.name === name); return item ? (type === 'Pasien' ? item.patient : item.nonPatient) : null; }
 function getStoredCart(): CartItem[] { try { return JSON.parse(localStorage.getItem('dampingcare-cart') || '[]') as CartItem[]; } catch { return []; } }
 
-type PageKey = 'home' | 'catalog' | 'personal' | 'combo' | 'crew' | 'guide' | 'contact';
+type PageKey = 'home' | 'catalog' | 'personal' | 'combo' | 'crew' | 'guide' | 'contact' | 'tariff';
 
 const pagePaths: Record<PageKey, string> = {
   home: '/',
@@ -41,6 +42,7 @@ const pagePaths: Record<PageKey, string> = {
   crew: '/crew',
   guide: '/panduan',
   contact: '/sosmed&kontak',
+  tariff: '/info-tarif',
 };
 
 const pageAliases: Record<string, PageKey> = {
@@ -63,6 +65,10 @@ const pageAliases: Record<string, PageKey> = {
   kontak: 'contact',
   'sosmed&kontak': 'contact',
   'sosmed-kontak': 'contact',
+  tariff: 'tariff',
+  'info-tarif': 'tariff',
+  tarif: 'tariff',
+  pricelist: 'tariff',
 };
 
 const pageTitles: Record<PageKey, string> = {
@@ -73,6 +79,7 @@ const pageTitles: Record<PageKey, string> = {
   crew: 'Ketersediaan Crew — Dampingcare',
   guide: 'Cara Order, Panduan & FAQ — Dampingcare',
   contact: 'Sosmed & Kontak — Dampingcare',
+  tariff: 'Info Tarif — Dampingcare',
 };
 
 function slugify(text: string): string {
@@ -190,6 +197,7 @@ function App() {
       {page === 'crew' && <CrewPage onContact={() => go('contact')} />}
       {page === 'guide' && <GuidePage />}
       {page === 'contact' && <ContactPage go={go} />}
+      {page === 'tariff' && <InfoTarifPage onBackHome={() => go('home')} />}
     </>}
     <MarqueeMessage />
     <NoLoginNotice />
@@ -236,7 +244,7 @@ function WhatsAppSection() {
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.89-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         <span className="wa-admin-copy">
           <em className="wa-admin-label">Admin 2 <b className="wa-admin-off">OFF</b></em>
-          <strong>08580609609</strong>
+          <strong>085806096019</strong>
           <span>Belum aktif / sementara OFF</span>
         </span>
       </div>
@@ -264,7 +272,7 @@ function WhatsAppSection() {
     </div>
   </div>;
 }
-function HomePage({ go }: { go: (page: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Sosmed & Kontak', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><HomeSideCards /><BookingQuickOptions /><WhatsAppSection /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
+function HomePage({ go }: { go: (page: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Sosmed & Kontak', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><HomeSideCards onTariff={() => go('tariff')} /><BookingQuickOptions /><WhatsAppSection /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
 
 function BookingQuickOptions() {
   const options = [
@@ -459,15 +467,15 @@ function CalendarSection() {
   </div>;
 }
 
-function HomeSideCards() {
+function HomeSideCards({ onTariff }: { onTariff: () => void }) {
   const [dealOpen, setDealOpen] = useState(false);
   return <div className="home-bar-row">
-    <div className="home-mini-tile home-mini-tile-tariff">
+    <button type="button" className="home-mini-tile home-mini-tile-tariff" onClick={onTariff}>
       <span className="home-mini-tile-icon"><Info size={17} /></span>
       <strong>Info Tarif</strong>
-      <small>Link Google Drive menyusul</small>
-    </div>
-    <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
+      <small>Pilih 24 layanan</small>
+    </button>
+    <button type="button" className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
       <span className="home-mini-tile-icon"><Send size={17} /></span>
       <strong>Deal To Pay</strong>
       <small>Ajukan tarif</small>
