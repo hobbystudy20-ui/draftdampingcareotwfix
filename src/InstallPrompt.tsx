@@ -28,7 +28,7 @@ export function InstallPrompt() {
     const p = detectPlatform();
     setPlatform(p);
 
-    const dismissed = localStorage.getItem('dampingcare-install-dismissed');
+    const dismissed = sessionStorage.getItem('dampingcare-install-dismissed');
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
@@ -36,14 +36,14 @@ export function InstallPrompt() {
     };
     window.addEventListener('beforeinstallprompt', handler);
 
-    if (p === 'ios' && !dismissed) setShowBanner(true);
+    if (p !== 'other' && !dismissed) setShowBanner(true);
 
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
   const dismiss = () => {
     setShowBanner(false);
-    localStorage.setItem('dampingcare-install-dismissed', '1');
+    sessionStorage.setItem('dampingcare-install-dismissed', '1');
   };
 
   const handleInstallClick = () => {
