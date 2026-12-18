@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Download, ExternalLink, FileText, Info,
   MapPin, MessageCircle, Search, ShieldCheck,
@@ -42,16 +42,36 @@ function isPersonalCareService(service: Service) {
 
 export function InfoTarifPage({
   onBackHome,
+  initialRegionId = null,
+  onRegionChange,
 }: {
   onBackHome: () => void;
+  initialRegionId?: string | null;
+  onRegionChange?: (regionId: string) => void;
 }) {
+  const validInitial = initialRegionId && ranapRegions.some((r) => r.id === initialRegionId)
+    ? initialRegionId
+    : 'solo';
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
-  const [regionId, setRegionId] = useState('solo');
+  const [regionId, setRegionId] = useState(validInitial);
   const [ageGroupId, setAgeGroupId] = useState('all');
-  const [ranapRegionId, setRanapRegionId] = useState('solo');
+  const [ranapRegionId, setRanapRegionId] = useState(validInitial);
   const [ranapTierId, setRanapTierId] = useState('all');
   const [showPdfPreview, setShowPdfPreview] = useState(false);
+
+  useEffect(() => {
+    if (initialRegionId && ranapRegions.some((r) => r.id === initialRegionId)) {
+      setRegionId(initialRegionId);
+      setRanapRegionId(initialRegionId);
+    }
+  }, [initialRegionId]);
+
+  const handleSelectRegion = (nextRegionId: string) => {
+    setRegionId(nextRegionId);
+    setRanapRegionId(nextRegionId);
+    onRegionChange?.(nextRegionId);
+  };
 
   const selectedService = useMemo(
     () => services.find((item) => item.id === selectedServiceId) ?? null,
@@ -128,7 +148,7 @@ export function InfoTarifPage({
                   role="tab"
                   aria-selected={region.id === selectedRanapRegion.id}
                   className={region.id === selectedRanapRegion.id ? 'active' : ''}
-                  onClick={() => setRanapRegionId(region.id)}
+                  onClick={() => handleSelectRegion(region.id)}
                 >
                   {region.label}
                 </button>
@@ -350,7 +370,7 @@ export function InfoTarifPage({
                   role="tab"
                   aria-selected={region.id === selectedRegion.id}
                   className={region.id === selectedRegion.id ? 'active' : ''}
-                  onClick={() => setRegionId(region.id)}
+                  onClick={() => handleSelectRegion(region.id)}
                 >
                   {region.label}
                 </button>
@@ -543,7 +563,11 @@ export function InfoTarifPage({
             </div>
             <a
               className="primary-button"
-              href={waLink('Halo kak admin, saya mau tanya Info Tarif Personal Care & Hygiene.')}
+              href={waLink(
+                initialRegionId
+                  ? `Halo kak admin, saya mau tanya Info Tarif Personal Care & Hygiene untuk wilayah ${selectedRanapRegion.title}.`
+                  : 'Halo kak admin, saya mau tanya Info Tarif Personal Care & Hygiene.',
+              )}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -575,7 +599,11 @@ export function InfoTarifPage({
             <div className="tariff-empty-actions">
               <a
                 className="primary-button"
-                href={waLink(`Halo kak admin, saya mau tanya Info Tarif untuk layanan ${selectedService.name}.`)}
+                href={waLink(
+                  initialRegionId
+                    ? `Halo kak admin, saya mau tanya Info Tarif untuk layanan ${selectedService.name} wilayah ${selectedRanapRegion.title}.`
+                    : `Halo kak admin, saya mau tanya Info Tarif untuk layanan ${selectedService.name}.`,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -602,9 +630,32 @@ export function InfoTarifPage({
 
         <div className="page-title-row page-title-simple">
           <div>
-            <span className="section-kicker">Info Tarif</span>
+            <span className="section-kicker">
+              {initialRegionId ? `Info Tarif · Wilayah ${selectedRanapRegion.title}` : 'Info Tarif'}
+            </span>
             <h1>Pilih dari <em>24 layanan</em></h1>
             <p>Ketuk layanan di bawah untuk melihat rincian pricelist yang tersedia. Tarif Jaga Pasien RS Ranap dan Jaga Bayi/Anak Per Jam/Daily sudah tersedia untuk 7 wilayah.</p>
+          </div>
+        </div>
+
+        <div className="tariff-region-box">
+          <div className="tariff-region-head">
+            <MapPin size={17} />
+            <strong>Wilayah Tarif ({selectedRanapRegion.title})</strong>
+          </div>
+          <div className="tariff-region-tabs" role="tablist" aria-label="Pilih kota info tarif">
+            {ranapRegions.map((region) => (
+              <button
+                key={region.id}
+                type="button"
+                role="tab"
+                aria-selected={region.id === selectedRanapRegion.id}
+                className={region.id === selectedRanapRegion.id ? 'active' : ''}
+                onClick={() => handleSelectRegion(region.id)}
+              >
+                {region.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -636,7 +687,7 @@ export function InfoTarifPage({
                 <div className="tariff-service-top">
                   <span className="card-number">{String(service.id).padStart(2, '0')}</span>
                   <span className={`tariff-status ${hasPriceList ? 'available' : ''}`}>
-                    {isFeatured ? '7 Wilayah' : isPersonal ? 'Tersedia' : 'Tanya Admin'}
+                    {isFeatured ? (initialRegionId ? selectedRanapRegion.label : '7 Wilayah') : isPersonal ? 'Tersedia' : 'Tanya Admin'}
                   </span>
                 </div>
                 <strong>{service.name}</strong>

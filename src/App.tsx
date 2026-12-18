@@ -95,7 +95,15 @@ function normalizePageKey(value: string): PageKey {
   return pageAliases[cleaned] ?? 'home';
 }
 
-function resolveRoute(pathname: string): { page: PageKey; detail: Service | null } {
+const validTariffRegions = ['solo', 'karanganyar', 'sukoharjo', 'boyolali', 'sragen', 'klaten', 'jogja'] as const;
+
+function normalizeTariffRegion(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const cleaned = value.trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+  return (validTariffRegions as readonly string[]).includes(cleaned) ? cleaned : null;
+}
+
+function resolveRoute(pathname: string, search = ''): { page: PageKey; detail: Service | null; region: string | null } {
   let decoded = pathname;
   try {
     decoded = decodeURIComponent(pathname);
@@ -111,20 +119,32 @@ function resolveRoute(pathname: string): { page: PageKey; detail: Service | null
     const matched = Number.isFinite(id)
       ? services.find((service) => service.id === id)
       : services.find((service) => slugify(service.name) === segment);
-    if (matched) return { page: 'catalog', detail: matched };
-    return { page: 'catalog', detail: null };
+    if (matched) return { page: 'catalog', detail: matched, region: null };
+    return { page: 'catalog', detail: null, region: null };
   }
 
-  if (lower === '/') return { page: 'home', detail: null };
-  return { page: normalizePageKey(lower), detail: null };
+  if (lower.startsWith('/info-tarif/')) {
+    const segment = lower.slice('/info-tarif/'.length);
+    const region = normalizeTariffRegion(segment);
+    return { page: 'tariff', detail: null, region };
+  }
+
+  if (lower === '/') return { page: 'home', detail: null, region: null };
+  const page = normalizePageKey(lower);
+  if (page === 'tariff') {
+    const params = new URLSearchParams(search);
+    return { page, detail: null, region: normalizeTariffRegion(params.get('kota')) };
+  }
+  return { page, detail: null, region: null };
 }
 
 function App() {
-  const initialRoute = useMemo(() => resolveRoute(window.location.pathname), []);
+  const initialRoute = useMemo(() => resolveRoute(window.location.pathname, window.location.search), []);
   const [cart, setCart] = useState<CartItem[]>(getStoredCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [addDraft, setAddDraft] = useState<AddDraft | null>(null);
   const [detail, setDetail] = useState<Service | null>(initialRoute.detail);
+  const [tariffRegion, setTariffRegion] = useState<string | null>(initialRoute.region);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Semua');
   const [sort, setSort] = useState('Urutan awal');
@@ -140,17 +160,25 @@ function App() {
   }, []);
   useEffect(() => {
     const onPopState = () => {
-      const resolved = resolveRoute(window.location.pathname);
+      const resolved = resolveRoute(window.location.pathname, window.location.search);
       setPage(resolved.page);
       setDetail(resolved.detail);
+      setTariffRegion(resolved.region);
       setMobileOpen(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
   useEffect(() => {
-    document.title = detail ? `${detail.name} — Dampingcare` : pageTitles[page];
-  }, [detail, page]);
+    if (detail) {
+      document.title = `${detail.name} — Dampingcare`;
+    } else if (page === 'tariff' && tariffRegion) {
+      const cityLabel = tariffRegion.charAt(0).toUpperCase() + tariffRegion.slice(1);
+      document.title = `Info Tarif ${cityLabel} — Dampingcare`;
+    } else {
+      document.title = pageTitles[page];
+    }
+  }, [detail, page, tariffRegion]);
   const visibleServices = useMemo(() => {
     const result = services.filter((service) => matchesCatalogCategory(service, category) && `${service.name} ${service.short} ${service.category}`.toLowerCase().includes(search.toLowerCase()));
     return [...result].sort((a, b) => sort === 'A sampai Z' ? a.name.localeCompare(b.name) : sort === 'Harga termurah' ? (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity) : a.id - b.id);
@@ -174,9 +202,26 @@ function App() {
     const nextPath = pagePaths[targetPage];
     if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
     setDetail(null);
+    if (targetPage === 'tariff') setTariffRegion(null);
     setMobileOpen(false);
     setPage(targetPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const openTariff = (regionId?: string) => {
+    const normalized = normalizeTariffRegion(regionId);
+    const nextPath = normalized ? `/info-tarif/${normalized}` : '/info-tarif';
+    if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
+    setDetail(null);
+    setTariffRegion(normalized);
+    setMobileOpen(false);
+    setPage('tariff');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const handleTariffRegionChange = (regionId: string) => {
+    const normalized = normalizeTariffRegion(regionId);
+    setTariffRegion(normalized);
+    const nextPath = normalized ? `/info-tarif/${normalized}` : '/info-tarif';
+    if (window.location.pathname !== nextPath) window.history.replaceState(null, '', nextPath);
   };
   const openDetail = (service: Service) => {
     const nextPath = servicePath(service);
@@ -190,14 +235,14 @@ function App() {
   return <div className="storefront">
     <Header mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} go={go} cartCount={cartCount} onCart={() => setCartOpen(true)} />
     {detail ? <DetailView service={detail} onBack={() => go('catalog')} onAsk={(service) => openWhatsApp(whatsappLink(service.name))} /> : <>
-      {page === 'home' && <HomePage go={go} />}
+      {page === 'home' && <HomePage go={go} onTariff={openTariff} />}
       {page === 'catalog' && <CatalogPage visibleServices={visibleServices} search={search} setSearch={setSearch} category={category} setCategory={setCategory} sort={sort} setSort={setSort} onDetail={openDetail} onAdd={setAddDraft} onCart={() => setCartOpen(true)} />}
       {page === 'personal' && <PersonalPage onAdd={(service, subservice, clientType) => setAddDraft({ service, subservice, clientType, duration: '', note: '' })} onCombo={() => go('combo')} />}
       {page === 'combo' && <ComboPage onAdd={(drafts) => drafts.forEach(addToCart)} />}
       {page === 'crew' && <CrewPage onContact={() => go('contact')} />}
       {page === 'guide' && <GuidePage />}
       {page === 'contact' && <ContactPage go={go} />}
-      {page === 'tariff' && <InfoTarifPage onBackHome={() => go('home')} />}
+      {page === 'tariff' && <InfoTarifPage onBackHome={() => go('home')} initialRegionId={tariffRegion} onRegionChange={handleTariffRegionChange} />}
     </>}
     <MarqueeMessage />
     <NoLoginNotice />
@@ -229,7 +274,7 @@ const cityTeams = [
   { city: 'Klaten', group: whatsappGroups[2].link },
   { city: 'Jogja', group: whatsappGroups[6].link },
 ];
-function WhatsAppSection() {
+function WhatsAppSection({ onTariff }: { onTariff: (regionId?: string) => void }) {
   return <div className="wa-section">
     <div className="wa-admin-grid">
       <a className="wa-admin-btn wa-admin-one" href="https://wa.me/6289672874600" target="_blank" rel="noopener noreferrer" aria-label="Buka chat WhatsApp Admin 1 Utama Dampingcare">
@@ -250,7 +295,7 @@ function WhatsAppSection() {
       </div>
     </div>
     <p className="wa-admin-notice">Apabila Admin Utama belum membalas, bisa ke Grup WA sesuai kota ya! Isi pemesanan bisa dikirim ke grup sesuai kota yang dituju, bisa scroll ke bawah ya!</p>
-    <CityTeamsBar />
+    <CityTeamsBar onTariff={onTariff} />
     <div className="wa-group-head">
       <span className="section-kicker">Grup WhatsApp Dampingcare</span>
       <h3>Grup Pendampingan Pasien & Non-Pasien</h3>
@@ -272,7 +317,7 @@ function WhatsAppSection() {
     </div>
   </div>;
 }
-function HomePage({ go }: { go: (page: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Sosmed & Kontak', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><HomeSideCards onTariff={() => go('tariff')} /><BookingQuickOptions /><WhatsAppSection /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
+function HomePage({ go, onTariff }: { go: (page: string) => void; onTariff: (regionId?: string) => void }) { const cards = [{ page: 'catalog', icon: ShoppingBag, title: 'Katalog Layanan', text: '24 layanan pendampingan' }, { page: 'personal', icon: HeartHandshake, title: 'Personal Care', text: 'Harga jasa sekali datang' }, { page: 'combo', icon: Sparkles, title: 'Paket Kombinasi', text: 'Gabungkan beberapa layanan' }, { page: 'crew', icon: Users, title: 'Ketersediaan Crew', text: 'Konfirmasi tim Dampingcare' }, { page: 'guide', icon: BookOpen, title: 'Cara Order & FAQ', text: 'Panduan sebelum memesan' }, { page: 'contact', icon: MessageCircle, title: 'Sosmed & Kontak', text: 'Tanya kebutuhanmu' }]; return <main className="dashboard-home"><div className="page-width dashboard-width"><HomeSideCards onTariff={() => onTariff()} /><BookingQuickOptions /><WhatsAppSection onTariff={onTariff} /><div className="dashboard-heading"><div><span className="section-kicker">Menu Dampingcare</span></div><span className="dashboard-date">Pilih menu di bawah</span></div><div className="dashboard-grid">{cards.map(({ page, icon: Icon, title, text }) => <button className="dashboard-card" key={page} onClick={() => go(page)}><span className="dashboard-icon"><Icon size={23} /></span><span className="dashboard-card-copy"><strong>{title}</strong><small>{text}</small></span><ArrowRight size={17} /></button>)}</div><div className="dashboard-note"><ShieldCheck size={18} /><span><strong>Layanan non-medis</strong><small>Ketersediaan crew, area, transportasi, dan estimasi biaya dikonfirmasi admin.</small></span></div><div className="dashboard-coverage"><div className="coverage-heading"><MapPin size={18} /><div><span className="section-kicker">Jangkauan layanan</span><h3>Area yang kami cakup</h3></div></div><div className="coverage-list"><span>Solo / Surakarta</span><span>Karanganyar</span><span>Sukoharjo</span><span>Boyolali</span><span>Sragen</span><span>Klaten</span><span>Yogyakarta / DIY</span></div><small>Ketersediaan crew dikonfirmasi admin sesuai jadwal dan kebutuhan layanan.</small></div></div></main>; }
 
 function BookingQuickOptions() {
   const options = [
@@ -301,7 +346,7 @@ function NoLoginNotice() {
   </div>;
 }
 
-function CityTeamsBar() {
+function CityTeamsBar({ onTariff }: { onTariff: (regionId?: string) => void }) {
   const [menuCity, setMenuCity] = useState<string | null>(null);
   const active = cityTeams.find((entry) => entry.city === menuCity) || null;
   return <div className="city-teams-bar">
@@ -309,11 +354,11 @@ function CityTeamsBar() {
     <nav className="city-teams-nav">
       {cityTeams.map(({ city }) => <button className="city-team-chip" key={city} onClick={() => setMenuCity(city)}>{city} (klik langsung)</button>)}
     </nav>
-    {active && <CityTeamMenu city={active.city} groupLink={active.group} onClose={() => setMenuCity(null)} />}
+    {active && <CityTeamMenu city={active.city} groupLink={active.group} onClose={() => setMenuCity(null)} onTariff={onTariff} />}
   </div>;
 }
 
-function CityTeamMenu({ city, groupLink, onClose }: { city: string; groupLink: string; onClose: () => void }) {
+function CityTeamMenu({ city, groupLink, onClose, onTariff }: { city: string; groupLink: string; onClose: () => void; onTariff: (regionId?: string) => void }) {
   const [bookingOpen, setBookingOpen] = useState(false);
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <div className="city-team-menu">
@@ -325,10 +370,10 @@ function CityTeamMenu({ city, groupLink, onClose }: { city: string; groupLink: s
         <a className="city-team-action" href={whatsappLink(`Halo kak Admin Utama, saya dari wilayah ${city} ingin bertanya tentang layanan Dampingcare.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> Chat Admin Utama</a>
         <a className="city-team-action" href={groupLink} target="_blank" rel="noopener noreferrer"><Users size={17} /> Grup WA Team {city}</a>
         <button className="city-team-action" onClick={() => setBookingOpen(true)}><Calendar size={17} /> Booking di {city}</button>
-        <a className="city-team-action" href={whatsappLink(`Halo kak admin, saya ingin cek tarif layanan untuk wilayah ${city}.`)} target="_blank" rel="noopener noreferrer"><Info size={17} /> Cek Tarif</a>
+        <button type="button" className="city-team-action" onClick={() => { onClose(); onTariff(city.toLowerCase()); }}><Info size={17} /> Cek Tarif</button>
         <a className="city-team-action" href="#katalog" onClick={(event) => { event.preventDefault(); onClose(); window.dispatchEvent(new CustomEvent('dampingcare:go-catalog')); }}><ShoppingBag size={17} /> Cek Layanan (Katalog)</a>
       </div>
-      <small className="city-team-note">Tarif saat ini belum dilampirkan — link menyusul. Cek layanan mengarah ke bagian katalog.</small>
+      <small className="city-team-note">Cek tarif mengarah ke Info Tarif wilayah {city}. Cek layanan mengarah ke bagian katalog.</small>
       {bookingOpen && <CityBookingModal city={city} onClose={() => setBookingOpen(false)} />}
     </div>
   </div>;
