@@ -14,7 +14,8 @@
 
 ## Visual design & UX direction
 
-- **Info Tarif & Deal To Pay live on Beranda** (at top, before the 4 booking boxes) as **elongated blocks side-by-side** (icon + title + description in one row, not small squares); stack vertically on mobile. Nav label remains **"Kalender & Crew"**; **calendar stays on the Crew page** above the "Ketersediaan crew" content with the 7-city list (no tarif/DtP boxes there).
+- **Info Tarif (left) & Deal To Pay (right) live on Beranda** above the 4 booking boxes as **elongated blocks side-by-side at ALL screen sizes, including mobile** — never stack vertically. On small screens, descriptions are hidden (icon + title only) so both fit one row; two-column grid enforced without breakpoints.
+- Nav label remains **"Kalender & Crew"**; **calendar stays on the Crew page** above the "Ketersediaan crew" content with the 7-city list (no tarif/DtP boxes there).
 - Calendar renders as a **square** with dates evenly spread in a grid (user flagged squashed mobile rendering).
 - **Info Tarif box**: pink accent, icon, placeholder "Link Google Drive menyusul" until real link provided.
 - **Deal To Pay box**: icon only until clicked; click opens a **modal** with explanation, Syarat & ketentuan (dicek admin; tidak otomatis terkonfirmasi), fine print, form (Nama, Layanan, Tarif yang diajukan, Alasan — required), submit opens WhatsApp to Admin Utama.
@@ -27,7 +28,7 @@
 - Homepage conversion via **click-to-WhatsApp with pre-filled text** per booking type; reuse pattern for new flows (Deal To Pay, group booking).
 - Progressive disclosure: forms only in click-triggered modals with explanation + terms first; **prefer link placeholders over open input forms** when a link comes later.
 - Admin Utama number: **0896 7287 4600**; regional groups exist (e.g., "Grup Dampingcare Solo"); group booking is an explicit fallback flow.
-- Stack: Vite + React, JSX, Tailwind, lucide-react; no extra UI/theme/icon packages; `@/` path alias imports.
+- Stack: Vite + React, JSX, Tailwind, lucide-react; no extra UI/theme/icon packages; `@/` path alias imports (global conventions per `.bolt/prompt`).
 - Catalog filtering works by category; new categories must be added to filter AND mapped to services.
 - Preserve existing content between iterations; drop nothing.
 - **Admin panel planned**: email+password auth for **exactly 2 admin emails** (admin-managed accounts; credentials must never be stored in memory or code). User initially asked for Firebase; project already has **active Supabase**, so Supabase is the preferred backend (no extra setup) — awaiting user confirmation.
