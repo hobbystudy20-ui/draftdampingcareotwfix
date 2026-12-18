@@ -56,6 +56,11 @@
 .city-teams-chips{display:flex;flex-wrap:wrap;gap:6px}
 .city-team-chip{border:2px solid var(--pink);border-radius:12px;background:#fff0f7;color:#c22e6f;font-size:13px;font-weight:800;padding:11px 15px;transition:.18s;box-shadow:0 4px 12px #f7559d1f}
 .city-team-chip:hover{background:var(--pink);border-color:var(--pink);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px #f7559d33}
+.brand-button{position:relative}
+.brand-notice-trigger{cursor:pointer;text-decoration:underline dotted #aab8c8;text-underline-offset:3px}
+.brand-notice-bubble{position:absolute;top:calc(100% + 10px);left:54px;z-index:60;width:min(330px,82vw);display:block;background:#fff;border:1px solid #f4c1da;border-radius:12px;box-shadow:0 14px 30px #f7559d2b;padding:12px 30px 12px 14px;font-size:12.5px;font-weight:600;line-height:1.55;color:#b02f6a;animation:slideUp .18s ease}
+.brand-notice-close{position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fdf0f6;color:#c2477f;cursor:pointer}
+.brand-notice-close:hover{background:#f9dae9}
 .city-team-menu{background:#fff;border-radius:14px;width:min(430px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px;animation:slideUp .22s ease}
 .city-team-actions{display:grid;gap:8px;margin-top:14px}
 .city-team-action{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:12px 14px;text-decoration:none;transition:.18s;text-align:left}
