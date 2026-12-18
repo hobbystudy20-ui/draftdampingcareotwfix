@@ -16,14 +16,14 @@
 ## Visual design & UX direction
 
 - **Info Tarif (left) & Deal To Pay (right) live on Beranda** above the 4 booking boxes as **elongated blocks side-by-side at ALL screen sizes, including mobile** — never stack; descriptions hidden on small screens (icon + title only); two-column grid enforced without breakpoints.
-- **No-login notice**: previously a top-nav pop-up; user rejected it as not visible enough — pop-up **removed**, replaced by a **small blue box, always visible, placed directly above the "Deal To Pay" heading** on Beranda with text "Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup". Tagline next to logo is no longer clickable.
-- **City teams chips bar (Beranda)**: chips for the 7 cities beside the Info Tarif/booking boxes. Header label just **"Team Dampingcare per kota:"** (bold); **"(klik langsung)" on each city chip** (e.g., "Solo (klik langsung)"), not the header. Chips enlarged, bold, pink styling (pink border + dark pink text, full pink on hover). Chip click opens a modal with per-city actions: Chat Admin Utama, Grup WA kota, Booking di kota itu, Cek Tarif (link menyusul), Cek Layanan (routes to Katalog).
+- **No-login notice**: originally a top-nav pop-up (rejected as not visible enough, removed), then a box inside Deal To Pay — user rejected that too; it is now a **standalone small blue box floating directly above the Info Tarif + Deal To Pay blocks** on Beranda, always visible, text "Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup". Tagline next to logo is no longer clickable.
+- **City teams: now a nav bar, not chips** — the 7 city buttons (Solo, Karanganyar, etc.) render as a horizontal button row **left-aligned (nempel ke kiri)**, with "Team Dampingcare per kota:" (bold) as header label above. Buttons retain pink styling and per-city "(klik langsung)" label. Click opens the same modal as before.
+- **City modal actions**: Chat Admin Utama, Grup WA kota, Booking di kota itu, Cek Tarif (link menyusul), Cek Layanan (routes to Katalog).
 - **Fallback group notice merged into the WA Admin Utama block** ("Apabila Admin Utama belum membalas…", plus "bisa scroll ke bawah ya!"); no separate yellow notice box.
 - **City booking flow**: stepwise modal — pilih kota → layanan (from catalog) → tanggal → jam → message preview → "Kirim ke Admin" opens WhatsApp with that text.
-- Nav label remains **"Kalender & Crew"**; calendar on Crew page above "Ketersediaan crew" with the 7-city list (no tarif/DtP boxes there).
-- Calendar renders as a **square** with dates evenly spread in a grid (user flagged squashed mobile rendering).
+- Nav label remains **"Kalender & Crew"**; calendar on Crew page above "Ketersediaan crew" with the 7-city list (no tarif/DtP boxes there). Calendar renders as a **square** with dates evenly spread (user flagged squashed mobile rendering).
 - **Info Tarif box**: pink accent, icon, placeholder "Link Google Drive menyusul".
-- **Deal To Pay box**: click opens modal with explanation, Syarat & ketentuan (dicek admin; tidak otomatis terkonfirmasi), form (Nama, Layanan, Tarif yang diajukan, Alasan — required), submit opens WhatsApp to Admin Utama.
+- **Deal To Pay box**: subtitle text "**Ajukan tarif**". Click opens modal with explanation, Syarat & ketentuan (dicek admin; tidak otomatis terkonfirmasi), form (Nama, Layanan, Tarif yang diajukan, Alasan — required), submit opens WhatsApp to Admin Utama.
 - **Panduan review section**: card with "Buka Link Ulasan" button + "Link ulasan menyusul" placeholder.
 - Component scale kept small/compact, but user wants **high-contrast, clearly visible elements**; avoid vendor-specific styling; cross-browser consistency expected (caching can cause stale rendering).
 
@@ -31,9 +31,9 @@
 
 - Homepage conversion via **click-to-WhatsApp with pre-filled text** per booking type; reuse pattern for new flows (Deal To Pay, group booking, city booking preview).
 - Progressive disclosure: forms only in click-triggered modals with explanation + terms first; **prefer link placeholders over open input forms** when a link comes later.
-- City chip modal consolidates per-city entry points; Cek Layanan must actually navigate to Katalog.
+- Per-city entry points consolidated into one nav bar/modal; Cek Layanan must actually navigate to Katalog.
 - Admin Utama WhatsApp number used for all direct-admin flows (kept out of memory; referenced from code). Per-city WA groups exist (e.g., "Grup Dampingcare Solo"); group booking is an explicit fallback flow within the WA Admin block.
-- Web is explicitly **no-login** for visitors; entry points steer users straight to WhatsApp/WA groups (now via the always-visible blue notice above Deal To Pay).
+- Web is explicitly **no-login** for visitors; entry points steer users straight to WhatsApp/WA groups via the floating blue notice.
 - Stack: Vite + React, JSX, Tailwind, lucide-react; no extra UI/theme/icon packages; `@/` path alias imports (per `.bolt/prompt`).
 - Catalog filtering works by category; new categories must be added to filter AND mapped to services.
 - Preserve existing content between iterations; drop nothing.
@@ -53,5 +53,4 @@
 - Calendar/schedule-slot scope (display-only vs. booking) unclear.
 - Full list of per-city WA group links not enumerated; group booking routing unclear.
 - Maternity services: pricing, doula/caregiver qualifications, hospital coverage unknown.
-- Whether city chips should appear on other pages or chip-modal option order should change — not confirmed.
-- Whether the blue no-login notice should also appear on other pages — not specified.
+- Whether the city nav bar or floating blue notice should also appear on other pages — not specified.

@@ -272,9 +272,9 @@ function CityTeamsBar() {
   const active = cityTeams.find((entry) => entry.city === menuCity) || null;
   return <div className="city-teams-bar">
     <small className="city-teams-label">Team Dampingcare per kota:</small>
-    <div className="city-teams-chips">
+    <nav className="city-teams-nav">
       {cityTeams.map(({ city }) => <button className="city-team-chip" key={city} onClick={() => setMenuCity(city)}>{city} (klik langsung)</button>)}
-    </div>
+    </nav>
     {active && <CityTeamMenu city={active.city} groupLink={active.group} onClose={() => setMenuCity(null)} />}
   </div>;
 }
@@ -436,16 +436,16 @@ function CalendarSection() {
 function HomeSideCards() {
   const [dealOpen, setDealOpen] = useState(false);
   return <div className="home-bar-row">
+    <div className="no-login-notice">Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup</div>
     <div className="home-mini-tile home-mini-tile-tariff">
       <span className="home-mini-tile-icon"><Info size={17} /></span>
       <strong>Info Tarif</strong>
       <small>Link Google Drive menyusul</small>
     </div>
     <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
-      <span className="no-login-notice">Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup</span>
       <span className="home-mini-tile-icon"><Send size={17} /></span>
       <strong>Deal To Pay</strong>
-      <small>Ajukan tarif, klik di sini</small>
+      <small>Ajukan tarif</small>
     </button>
     {dealOpen && <DealToPayModal onClose={() => setDealOpen(false)} />}
   </div>;
