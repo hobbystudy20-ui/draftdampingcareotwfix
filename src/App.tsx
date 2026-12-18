@@ -201,10 +201,7 @@ function App() {
   </div>;
 }
 
-function Header({ mobileOpen, setMobileOpen, go, cartCount, onCart }: { mobileOpen: boolean; setMobileOpen: (value: boolean) => void; go: (anchor: string) => void; cartCount: number; onCart: () => void }) {
-  const [noticeOpen, setNoticeOpen] = useState(false);
-  return <header className="store-header"><div className="page-width header-row"><button className="brand-button" onClick={() => go('home')}><img src={logoAsset} alt="Logo Dampingcare" /><span><strong>Dampingcare</strong><small className="brand-notice-trigger" role="button" tabIndex={0} onClick={(event) => { event.stopPropagation(); setNoticeOpen(!noticeOpen); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setNoticeOpen(!noticeOpen); } }}>Jasa Pendampingan Pasien, Caregiver, dan Non-Pasien di Solo Raya & Yogyakarta</small>{noticeOpen && <span className="brand-notice-bubble" role="dialog" aria-label="Informasi" onClick={(event) => event.stopPropagation()}>Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup<span className="brand-notice-close" role="button" tabIndex={0} aria-label="Tutup" onClick={(event) => { event.stopPropagation(); setNoticeOpen(false); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setNoticeOpen(false); } }}><X size={14} /></span></span>}</span></button><nav className={mobileOpen ? 'mobile-open' : ''}><button className="header-cart" onClick={onCart}><ShoppingBag size={16} /> Keranjang {cartCount > 0 && <b>{cartCount}</b>}</button></nav><button className="menu-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button></div></header>;
-}
+function Header({ mobileOpen, setMobileOpen, go, cartCount, onCart }: { mobileOpen: boolean; setMobileOpen: (value: boolean) => void; go: (anchor: string) => void; cartCount: number; onCart: () => void }) { return <header className="store-header"><div className="page-width header-row"><button className="brand-button" onClick={() => go('home')}><img src={logoAsset} alt="Logo Dampingcare" /><span><strong>Dampingcare</strong><small>Jasa Pendampingan Pasien, Caregiver, dan Non-Pasien di Solo Raya & Yogyakarta</small></span></button><nav className={mobileOpen ? 'mobile-open' : ''}><button className="header-cart" onClick={onCart}><ShoppingBag size={16} /> Keranjang {cartCount > 0 && <b>{cartCount}</b>}</button></nav><button className="menu-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button></div></header>; }
 const whatsappGroups = [
   { name: 'Grup Dampingcare Solo', link: 'https://chat.whatsapp.com/ETlPtzarcFgI1i24HuMw23?s=cl&p=a&iam=2' },
   { name: 'Grup Dampingcare Karanganyar', link: 'https://chat.whatsapp.com/LjdkM7nGri12VdqG33fMz4?s=cl&p=a&iam=2' },
@@ -445,6 +442,7 @@ function HomeSideCards() {
       <small>Link Google Drive menyusul</small>
     </div>
     <button className="home-mini-tile home-mini-tile-deal" onClick={() => setDealOpen(true)}>
+      <span className="no-login-notice">Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup</span>
       <span className="home-mini-tile-icon"><Send size={17} /></span>
       <strong>Deal To Pay</strong>
       <small>Ajukan tarif, klik di sini</small>
