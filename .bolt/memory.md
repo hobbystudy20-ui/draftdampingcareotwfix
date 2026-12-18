@@ -14,12 +14,11 @@
 
 ## Visual design & UX direction
 
-- **Calendar block moved from Beranda to the Crew page** (sits above the "Ketersediaan crew" content, with the 7-city list and the Info Tarif + Deal To Pay boxes beside it); nav bar label changed from "Crew" to **"Kalender & Crew"**. Content unchanged otherwise.
-- Calendar block layout: **calendar is the large element widening right**; **Info Tarif and Deal To Pay are two small square mini boxes stacked in a narrow right column** — side-by-side even on mobile, shrinking on small screens.
-- **Calendar renders as a square** with dates evenly spread in a grid (user flagged squashed mobile rendering).
+- **Info Tarif & Deal To Pay live on Beranda** (at top, before the 4 booking boxes) as **elongated blocks side-by-side** (icon + title + description in one row, not small squares); stack vertically on mobile. Nav label remains **"Kalender & Crew"**; **calendar stays on the Crew page** above the "Ketersediaan crew" content with the 7-city list (no tarif/DtP boxes there).
+- Calendar renders as a **square** with dates evenly spread in a grid (user flagged squashed mobile rendering).
 - **Info Tarif box**: pink accent, icon, placeholder "Link Google Drive menyusul" until real link provided.
 - **Deal To Pay box**: icon only until clicked; click opens a **modal** with explanation, Syarat & ketentuan (dicek admin; tidak otomatis terkonfirmasi), fine print, form (Nama, Layanan, Tarif yang diajukan, Alasan — required), submit opens WhatsApp to Admin Utama.
-- **Panduan review section**: no open form — a card with "Buka Link Ulasan" button + "Link ulasan menyusul" placeholder (prefers link-based input over open forms).
+- **Panduan review section**: card with "Buka Link Ulasan" button + "Link ulasan menyusul" placeholder (prefers link-based input over open forms).
 - Overall component scale kept small/compact.
 - Cross-browser consistency (Chrome, Safari, mobile) expected; avoid vendor-specific styling; caching can cause stale rendering.
 
@@ -32,18 +31,18 @@
 - Catalog filtering works by category; new categories must be added to filter AND mapped to services.
 - Preserve existing content between iterations; drop nothing.
 - **Admin panel planned**: email+password auth for **exactly 2 admin emails** (admin-managed accounts; credentials must never be stored in memory or code). User initially asked for Firebase; project already has **active Supabase**, so Supabase is the preferred backend (no extra setup) — awaiting user confirmation.
-- Admin panel features: per-city team **Ready/Not Ready toggle** plus **ready dates** picked on a calendar; changes publish live to a visitor-facing "Ketersediaan Crew" section so visitors see availability without admin chat.
+- Admin panel features: per-city team **Ready/Not Ready toggle** plus **ready dates** on a calendar; publishes live to visitor-facing "Ketersediaan Crew".
 
 ## Open questions & assumptions
 
 - Confirmation pending: use Supabase instead of Firebase for admin panel?
-- Admin panel data granularity undecided: ready/not-ready per city only, or per date + per service type?
-- Two admin email addresses to be provided by user; account-creation flow (seed accounts then password change) not finalized.
+- Admin panel data granularity undecided: per city only, or per date + per service type?
+- Two admin email addresses to be provided; account-creation flow not finalized.
 - Google Drive link for Info Tarif **and** Panduan review link not yet provided.
 - Pre-filled WhatsApp message for **Booking For Gift** not yet provided.
 - Deal To Pay admin approval workflow after WhatsApp submission not detailed.
 - Exact categories, pricing, package details not yet specified.
 - 7-city list displayed; broader service boundaries not confirmed.
-- Calendar/schedule-slot scope (display-only vs. booking) unclear; exact placement within Crew page (above vs. below crew explanation cards) not yet confirmed.
+- Calendar/schedule-slot scope (display-only vs. booking) unclear; exact placement within Crew page not confirmed.
 - Full list of WhatsApp groups/regions/numbers not enumerated; group booking routing unclear.
 - Maternity services: pricing, doula/caregiver qualifications, hospital coverage unknown.
