@@ -192,6 +192,7 @@ function App() {
       {page === 'contact' && <ContactPage go={go} />}
     </>}
     <MarqueeMessage />
+    <NoLoginNotice />
     <Mascot />
     <BottomNav page={page} go={go} cartCount={cartCount} onCart={() => setCartOpen(true)} />
     <button className="floating-cart" onClick={() => setCartOpen(true)} aria-label="Buka keranjang"><ShoppingBag size={21} /><span>Keranjang</span>{cartCount > 0 && <b>{cartCount}</b>}</button>
@@ -264,6 +265,16 @@ function BookingQuickOptions() {
       <span className="booking-quick-copy"><strong>{title}</strong><small>{detail}</small></span>
       <ArrowRight size={16} />
     </a>)}
+  </div>;
+}
+
+function NoLoginNotice() {
+  const [closed, setClosed] = useState(() => sessionStorage.getItem('dampingcare-no-login-closed') === '1');
+  useEffect(() => { sessionStorage.setItem('dampingcare-no-login-closed', closed ? '1' : '0'); }, [closed]);
+  if (closed) return null;
+  return <div className="no-login-pop" role="status">
+    <span>Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup</span>
+    <button onClick={() => setClosed(true)} aria-label="Tutup pengumuman"><X size={14} /></button>
   </div>;
 }
 
@@ -436,7 +447,6 @@ function CalendarSection() {
 function HomeSideCards() {
   const [dealOpen, setDealOpen] = useState(false);
   return <div className="home-bar-row">
-    <div className="no-login-notice">Halo Web Ini Tanpa Login Ya^^ bisa langsung klik2 menuju ke WhatsApp atau WhatsApp Grup</div>
     <div className="home-mini-tile home-mini-tile-tariff">
       <span className="home-mini-tile-icon"><Info size={17} /></span>
       <strong>Info Tarif</strong>
