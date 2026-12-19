@@ -17,6 +17,12 @@ import {
   ranapRegions,
   ranapWeeklyRates,
 } from '@/data/ranapPricing';
+import {
+  rajalRegions,
+  rajalServiceTerms,
+  rajalStaffNote,
+  rajalTiers,
+} from '@/data/rajalPricing';
 
 const whatsappNumber = '6289672874600';
 
@@ -30,6 +36,10 @@ function formatRupiah(value: number | null) {
 
 function isRanapService(service: Service) {
   return service.id === 1;
+}
+
+function isRajalService(service: Service) {
+  return service.id === 3;
 }
 
 function isBabyChildService(service: Service) {
@@ -58,18 +68,22 @@ export function InfoTarifPage({
   const [ageGroupId, setAgeGroupId] = useState('all');
   const [ranapRegionId, setRanapRegionId] = useState(validInitial);
   const [ranapTierId, setRanapTierId] = useState('all');
+  const [rajalRegionId, setRajalRegionId] = useState(validInitial);
+  const [rajalTierId, setRajalTierId] = useState('all');
   const [showPdfPreview, setShowPdfPreview] = useState(false);
 
   useEffect(() => {
     if (initialRegionId && ranapRegions.some((r) => r.id === initialRegionId)) {
       setRegionId(initialRegionId);
       setRanapRegionId(initialRegionId);
+      setRajalRegionId(initialRegionId);
     }
   }, [initialRegionId]);
 
   const handleSelectRegion = (nextRegionId: string) => {
     setRegionId(nextRegionId);
     setRanapRegionId(nextRegionId);
+    setRajalRegionId(nextRegionId);
     onRegionChange?.(nextRegionId);
   };
 
@@ -88,6 +102,11 @@ export function InfoTarifPage({
     [ranapRegionId],
   );
 
+  const selectedRajalRegion = useMemo(
+    () => rajalRegions.find((region) => region.id === rajalRegionId) ?? rajalRegions[0],
+    [rajalRegionId],
+  );
+
   const visibleAgeGroups = useMemo(
     () => (ageGroupId === 'all' ? babyChildAgeGroups : babyChildAgeGroups.filter((group) => group.id === ageGroupId)),
     [ageGroupId],
@@ -98,15 +117,22 @@ export function InfoTarifPage({
     [ranapTierId],
   );
 
+  const visibleRajalTiers = useMemo(
+    () => (rajalTierId === 'all' ? rajalTiers : rajalTiers.filter((tier) => tier.id === rajalTierId)),
+    [rajalTierId],
+  );
+
   const filteredServices = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     if (!keyword) return services;
     return services.filter((service) => {
       const extra = isRanapService(service)
         ? 'jaga pasien rs ranap caregiver'
-        : isBabyChildService(service)
-          ? 'jaga bayi anak per jam daily'
-          : '';
+        : isRajalService(service)
+          ? 'rajal rawat jalan kontrol poli kursi roda bed'
+          : isBabyChildService(service)
+            ? 'jaga bayi anak per jam daily'
+            : '';
       return `${service.id} ${service.name} ${service.category} ${extra}`.toLowerCase().includes(keyword);
     });
   }, [search]);
@@ -116,6 +142,204 @@ export function InfoTarifPage({
     setShowPdfPreview(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (selectedService && isRajalService(selectedService)) {
+    return (
+      <section className="page-screen tariff-page">
+        <div className="page-width">
+          <div className="tariff-topbar">
+            <button className="booking-back" onClick={() => setSelectedServiceId(null)}>
+              <ArrowLeft size={16} /> Kembali ke 24 layanan
+            </button>
+          </div>
+
+          <div className="page-title-row page-title-simple">
+            <div>
+              <span className="section-kicker">Info Tarif · Layanan {String(selectedService.id).padStart(2, '0')}</span>
+              <h1>Pendampingan <em>Rajal &amp; Kontrol</em></h1>
+              <p>Temani Kontrol di Rumah Sakit / Faskes Lain. {rajalStaffNote}</p>
+            </div>
+          </div>
+
+          <div className="tariff-region-box">
+            <div className="tariff-region-head">
+              <MapPin size={17} />
+              <strong>Pilih Wilayah (7 Area)</strong>
+            </div>
+            <div className="tariff-region-tabs" role="tablist" aria-label="Pilih wilayah pricelist rajal">
+              {rajalRegions.map((region) => (
+                <button
+                  key={region.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={region.id === selectedRajalRegion.id}
+                  className={region.id === selectedRajalRegion.id ? 'active' : ''}
+                  onClick={() => handleSelectRegion(region.id)}
+                >
+                  {region.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="tariff-pdf-bar">
+            <div className="tariff-pdf-info">
+              <FileText size={20} />
+              <div>
+                <strong>Dampingcare {selectedRajalRegion.title}</strong>
+                <span>File PDF Pricelist Pendampingan Rajal (6 halaman)</span>
+              </div>
+            </div>
+            <div className="tariff-pdf-actions">
+              <button
+                type="button"
+                className="quiet-button"
+                onClick={() => setShowPdfPreview((prev) => !prev)}
+              >
+                <FileText size={15} /> {showPdfPreview ? 'Tutup Preview' : 'Preview PDF'}
+              </button>
+              <a
+                className="quiet-button"
+                href={selectedRajalRegion.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={15} /> Buka PDF
+              </a>
+              <a
+                className="primary-button"
+                href={selectedRajalRegion.pdfUrl}
+                download={selectedRajalRegion.pdfFileName}
+              >
+                <Download size={15} /> Unduh PDF
+              </a>
+            </div>
+          </div>
+
+          {showPdfPreview && (
+            <div className="tariff-pdf-preview">
+              <iframe
+                title={`PDF Pricelist Pendampingan Rajal ${selectedRajalRegion.title}`}
+                src={selectedRajalRegion.pdfUrl}
+              />
+            </div>
+          )}
+
+          <div className="tariff-disclaimer">
+            <Info size={16} />
+            <span>Tergantung kondisi pasien. Tarif belum termasuk transportasi dan uang makan.</span>
+          </div>
+
+          <div className="tariff-age-tabs" role="tablist" aria-label="Filter kondisi pasien rajal">
+            <button
+              type="button"
+              className={rajalTierId === 'all' ? 'active' : ''}
+              onClick={() => setRajalTierId('all')}
+            >
+              Semua Kondisi
+            </button>
+            {rajalTiers.map((tier) => (
+              <button
+                key={tier.id}
+                type="button"
+                className={rajalTierId === tier.id ? 'active' : ''}
+                onClick={() => setRajalTierId(tier.id)}
+              >
+                {tier.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="tariff-groups-grid">
+            {visibleRajalTiers.map((tier) => (
+              <div className="tariff-group-card" key={tier.id}>
+                <div className="tariff-group-head">
+                  <div>
+                    <span className="section-kicker">Wilayah: {selectedRajalRegion.title}</span>
+                    <h2>{tier.name}</h2>
+                    <small>{tier.subtitle}</small>
+                  </div>
+                </div>
+                <div className="tariff-table-wrap">
+                  <table className="tariff-table">
+                    <thead>
+                      <tr>
+                        <th>Durasi</th>
+                        <th>Mulai dari</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tier.rows.map((row) => (
+                        <tr key={row.duration}>
+                          {row.price ? (
+                            <>
+                              <td>{row.duration}</td>
+                              <td className="tariff-price">{row.price}</td>
+                            </>
+                          ) : (
+                            <td colSpan={2}>{row.duration}</td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="tariff-group-note">{tier.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="tariff-info-grid">
+            <div className="tariff-info-card">
+              <span className="section-kicker">Keterangan</span>
+              <h3>Keterangan Layanan</h3>
+              <ul>
+                {rajalServiceTerms.map(([title, desc]) => (
+                  <li key={title}>
+                    <strong>{title}</strong>
+                    <span>{desc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="tariff-info-card">
+              <span className="section-kicker">Hubungi Kami</span>
+              <h3>Informasi &amp; Pemesanan</h3>
+              <ul>
+                <li>
+                  <strong>WA Admin</strong>
+                  <span className="tariff-highlight-price">0896-7287-4600</span>
+                </li>
+                <li>
+                  <strong>WA admin belum dibalas?</strong>
+                  <span>Bisa ke grup WA di dampingcare.web.id</span>
+                </li>
+                <li>
+                  <strong>Sosmed</strong>
+                  <span className="tariff-highlight-price">{selectedRajalRegion.handle}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="tariff-bottom-cta">
+            <div>
+              <strong>Butuh konfirmasi tarif atau request durasi lain?</strong>
+              <span>Tergantung kondisi pasien. Tarif belum termasuk transportasi (Rp2.000/km) dan uang makan. Tersedia opsi Deal To Pay.</span>
+            </div>
+            <a
+              className="primary-button"
+              href={waLink(`Halo kak admin, saya mau tanya Info Tarif Dampingi Pasien Rawat Jalan & Kontrol untuk wilayah ${selectedRajalRegion.title}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={16} /> Tanya Admin
+            </a>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (selectedService && isRanapService(selectedService)) {
     return (
@@ -634,7 +858,7 @@ export function InfoTarifPage({
               {initialRegionId ? `Info Tarif · Wilayah ${selectedRanapRegion.title}` : 'Info Tarif'}
             </span>
             <h1>Pilih dari <em>24 layanan</em></h1>
-            <p>Ketuk layanan di bawah untuk melihat rincian pricelist yang tersedia. Tarif Jaga Pasien RS Ranap dan Jaga Bayi/Anak Per Jam/Daily sudah tersedia untuk 7 wilayah.</p>
+            <p>Ketuk layanan di bawah untuk melihat rincian pricelist yang tersedia. Tarif Jaga Pasien RS Ranap, Rawat Jalan &amp; Kontrol, dan Jaga Bayi/Anak Per Jam/Daily sudah tersedia untuk 7 wilayah.</p>
           </div>
         </div>
 
@@ -673,9 +897,10 @@ export function InfoTarifPage({
         <div className="tariff-services-grid">
           {filteredServices.map((service) => {
             const isRanap = isRanapService(service);
+            const isRajal = isRajalService(service);
             const isBabyChild = isBabyChildService(service);
             const isPersonal = isPersonalCareService(service);
-            const isFeatured = isRanap || isBabyChild;
+            const isFeatured = isRanap || isRajal || isBabyChild;
             const hasPriceList = isFeatured || isPersonal;
             return (
               <button
@@ -693,6 +918,9 @@ export function InfoTarifPage({
                 <strong>{service.name}</strong>
                 {isRanap && (
                   <span className="tariff-service-alias">Pricelist Jaga Pasien RS Ranap</span>
+                )}
+                {isRajal && (
+                  <span className="tariff-service-alias">Pricelist Pendampingan Rajal &amp; Kontrol</span>
                 )}
                 {isBabyChild && (
                   <span className="tariff-service-alias">Pricelist Jaga Bayi/Anak Per Jam/Daily</span>
